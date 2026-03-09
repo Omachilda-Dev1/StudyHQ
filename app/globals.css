@@ -51,7 +51,7 @@
   }
   
   body {
-    background-color: rgb(32, 0, 0); /* #200000 - dark red */
+    background-color: rgb(19, 0, 0); /* #130000 - very dark red */
     color: hsl(var(--foreground));
     font-feature-settings: "rlig" 1, "calt" 1;
   }
@@ -61,9 +61,9 @@
     background-color: hsl(var(--background));
   }
 
-  /* Ensure dark mode uses #200000 */
+  /* Ensure dark mode uses #130000 */
   .dark body {
-    background-color: rgb(32, 0, 0) !important; /* Force #200000 */
+    background-color: rgb(19, 0, 0) !important; /* Force #130000 */
   }
 }
 
