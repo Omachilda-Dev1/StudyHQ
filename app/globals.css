@@ -1,0 +1,101 @@
+@import 'tailwindcss';
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 7%; /* #200000 equivalent */
+    --card: 38 92% 50%;
+    --card-foreground: 0 0% 7%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 7%;
+    --primary: 0 0% 7%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 7%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 45%;
+    --accent: 38 92% 50%;
+    --accent-foreground: 0 0% 7%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 90%;
+    --input: 0 0% 90%;
+    --ring: 38 92% 50%;
+    --radius: 0.625rem;
+  }
+
+  .dark {
+    --background: 0 0% 7%; /* #200000 - very dark */
+    --foreground: 0 0% 100%;
+    --card: 38 92% 50%;
+    --card-foreground: 0 0% 7%;
+    --popover: 0 0% 10%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 38 92% 50%;
+    --primary-foreground: 0 0% 7%;
+    --secondary: 0 0% 12%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 65%;
+    --accent: 38 92% 50%;
+    --accent-foreground: 0 0% 7%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 7%;
+    --border: 0 0% 15%;
+    --input: 0 0% 15%;
+    --ring: 38 92% 50%;
+  }
+
+  * {
+    border-color: hsl(var(--border));
+  }
+  
+  body {
+    background-color: rgb(32, 0, 0); /* #200000 - dark red */
+    color: hsl(var(--foreground));
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  /* Light mode background */
+  :root body {
+    background-color: hsl(var(--background));
+  }
+
+  /* Ensure dark mode uses #200000 */
+  .dark body {
+    background-color: rgb(32, 0, 0) !important; /* Force #200000 */
+  }
+}
+
+/* Button hover and active effects */
+@layer components {
+  button, .button, [role="button"] {
+    @apply transition-all duration-200 ease-in-out;
+  }
+
+  button:hover, .button:hover, [role="button"]:hover {
+    @apply transform scale-105 shadow-lg;
+  }
+
+  button:active, .button:active, [role="button"]:active {
+    @apply transform scale-95 shadow-sm;
+  }
+
+  /* Amber button specific effects */
+  .bg-amber-500:hover {
+    @apply bg-amber-400 shadow-amber-500/50;
+  }
+
+  .bg-amber-500:active {
+    @apply bg-amber-600;
+  }
+
+  /* Outline button effects */
+  .border-amber-500:hover {
+    @apply bg-amber-500/10 border-amber-400 shadow-amber-500/30;
+  }
+
+  .border-amber-500:active {
+    @apply bg-amber-500/20;
+  }
+}

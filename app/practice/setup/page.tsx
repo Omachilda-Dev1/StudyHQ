@@ -1,0 +1,261 @@
+'use client'
+
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Header } from '@/components/layout/Header'
+import { Footer } from '@/components/layout/Footer'
+import { ChevronRight } from 'lucide-react'
+
+export default function PracticeSetupPage() {
+  const router = useRouter()
+  const [currentStep, setCurrentStep] = useState(1)
+  const [formData, setFormData] = useState({
+    level: '',
+    examType: '',
+    subject: '',
+    questionCount: 20,
+    difficulty: 'mixed',
+  })
+
+  const levels = ['JAMB', 'WAEC', 'NECO', 'Post-Secondary']
+  const examTypes = ['Full Mock', 'Topic Practice', 'Speed Test']
+  const subjects = ['Biology', 'Chemistry', 'Mathematics', 'Physics', 'English', 'History']
+  const questionCounts = [10, 20, 30, 50]
+  const difficulties = ['Easy', 'Medium', 'Hard', 'Mixed']
+
+  const handleStepChange = (step: number) => {
+    if (step > currentStep || currentStep > 1) {
+      setCurrentStep(step)
+    }
+  }
+
+  const handleNext = () => {
+    if (currentStep < 5) {
+      setCurrentStep(currentStep + 1)
+    }
+  }
+
+  const handlePrev = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1)
+    }
+  }
+
+  const handleStartTest = () => {
+    // Mock test ID - in real app, would create test and get ID
+    const testId = Math.random().toString(36).substr(2, 9)
+    router.push(`/practice/${testId}`)
+  }
+
+  const canProceed = () => {
+    const validators = {
+      1: !!formData.level,
+      2: !!formData.examType,
+      3: !!formData.subject,
+      4: !!formData.questionCount,
+      5: !!formData.difficulty,
+    }
+    return validators[currentStep as keyof typeof validators]
+  }
+
+  return (
+    <main className="min-h-screen flex flex-col bg-muted/20">
+      <Header />
+
+      <div className="flex-1 px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        <div className="max-w-2xl mx-auto">
+          {/* Progress Indicator */}
+          <div className="mb-8 sm:mb-12">
+            <div className="flex items-center justify-between mb-4">
+              <h1 className="text-3xl font-bold">Setup Your Practice Test</h1>
+              <span className="text-sm text-muted-foreground">
+                Step {currentStep} of 5
+              </span>
+            </div>
+
+            <div className="flex gap-2">
+              {[1, 2, 3, 4, 5].map((step) => (
+                <div
+                  key={step}
+                  className={`flex-1 h-2 rounded-full transition-colors ${
+                    step <= currentStep ? 'bg-amber-500' : 'bg-muted'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Step Content */}
+          <Card className="p-6 sm:p-8 mb-8">
+            {/* Step 1: Academic Level */}
+            {currentStep === 1 && (
+              <div className="space-y-4">
+                <div>
+                  <h2 className="text-2xl font-bold mb-2">What is your academic level?</h2>
+                  <p className="text-muted-foreground">Choose the examination body or level</p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {levels.map((level) => (
+                    <button
+                      key={level}
+                      onClick={() => setFormData((prev) => ({ ...prev, level }))}
+                      className={`p-4 rounded-lg border-2 transition-all text-left font-medium ${
+                        formData.level === level
+                          ? 'border-amber-500 bg-amber-500 text-black'
+                          : 'border-border hover:border-amber-500/50 hover:bg-amber-500/10'
+                      }`}
+                    >
+                      {level}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Step 2: Exam Type */}
+            {currentStep === 2 && (
+              <div className="space-y-4">
+                <div>
+                  <h2 className="text-2xl font-bold mb-2">What type of test?</h2>
+                  <p className="text-muted-foreground">Choose how you want to practice</p>
+                </div>
+
+                <div className="space-y-3">
+                  {examTypes.map((type) => (
+                    <button
+                      key={type}
+                      onClick={() => setFormData((prev) => ({ ...prev, examType: type }))}
+                      className={`w-full p-4 rounded-lg border-2 transition-all text-left font-medium ${
+                        formData.examType === type
+                          ? 'border-amber-500 bg-amber-500 text-black'
+                          : 'border-border hover:border-amber-500/50 hover:bg-amber-500/10'
+                      }`}
+                    >
+                      {type}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Step 3: Subject */}
+            {currentStep === 3 && (
+              <div className="space-y-4">
+                <div>
+                  <h2 className="text-2xl font-bold mb-2">Choose a subject</h2>
+                  <p className="text-muted-foreground">Select what you want to practice</p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {subjects.map((subject) => (
+                    <button
+                      key={subject}
+                      onClick={() => setFormData((prev) => ({ ...prev, subject }))}
+                      className={`p-4 rounded-lg border-2 transition-all text-left font-medium ${
+                        formData.subject === subject
+                          ? 'border-amber-500 bg-amber-500 text-black'
+                          : 'border-border hover:border-amber-500/50 hover:bg-amber-500/10'
+                      }`}
+                    >
+                      {subject}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Step 4: Question Count */}
+            {currentStep === 4 && (
+              <div className="space-y-4">
+                <div>
+                  <h2 className="text-2xl font-bold mb-2">How many questions?</h2>
+                  <p className="text-muted-foreground">Choose the test length</p>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {questionCounts.map((count) => (
+                    <button
+                      key={count}
+                      onClick={() => setFormData((prev) => ({ ...prev, questionCount: count }))}
+                      className={`p-4 rounded-lg border-2 transition-all font-medium text-center ${
+                        formData.questionCount === count
+                          ? 'border-amber-500 bg-amber-500 text-black'
+                          : 'border-border hover:border-amber-500/50 hover:bg-amber-500/10'
+                      }`}
+                    >
+                      {count}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Step 5: Difficulty */}
+            {currentStep === 5 && (
+              <div className="space-y-4">
+                <div>
+                  <h2 className="text-2xl font-bold mb-2">Select difficulty</h2>
+                  <p className="text-muted-foreground">Choose the challenge level</p>
+                </div>
+
+                <div className="space-y-3">
+                  {difficulties.map((diff) => (
+                    <button
+                      key={diff}
+                      onClick={() => setFormData((prev) => ({ ...prev, difficulty: diff }))}
+                      className={`w-full p-4 rounded-lg border-2 transition-all text-left font-medium ${
+                        formData.difficulty === diff
+                          ? 'border-amber-500 bg-amber-500 text-black'
+                          : 'border-border hover:border-amber-500/50 hover:bg-amber-500/10'
+                      }`}
+                    >
+                      {diff}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </Card>
+
+          {/* Navigation Buttons */}
+          <div className="flex gap-3">
+            {currentStep > 1 && (
+              <Button
+                variant="outline"
+                onClick={handlePrev}
+                className="flex-1"
+              >
+                Go Back
+              </Button>
+            )}
+
+            {currentStep < 5 ? (
+              <Button
+                onClick={handleNext}
+                disabled={!canProceed()}
+                className="flex-1 bg-amber-500 hover:bg-amber-600 text-black"
+              >
+                Next
+                <ChevronRight className="w-4 h-4 ml-2" />
+              </Button>
+            ) : (
+              <Button
+                onClick={handleStartTest}
+                disabled={!canProceed()}
+                className="flex-1 bg-amber-500 hover:bg-amber-600 text-black"
+              >
+                Start Test
+                <ChevronRight className="w-4 h-4 ml-2" />
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <Footer />
+    </main>
+  )
+}

@@ -1,0 +1,14 @@
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Amber background for dark mode -->
+  <rect width="32" height="32" rx="6" fill="#F59E0B"/>
+  
+  <!-- Black book icon -->
+  <g transform="translate(6, 6)">
+    <path d="M2 0C1.44772 0 1 0.447715 1 1V19C1 19.5523 1.44772 20 2 20H8C8.55228 20 9 19.5523 9 19V1C9 0.447715 8.55228 0 8 0H2Z" fill="#000000"/>
+    <path d="M11 0C10.4477 0 10 0.447715 10 1V19C10 19.5523 10.4477 20 11 20H18C18.5523 20 19 19.5523 19 19V1C19 0.447715 18.5523 0 18 0H11Z" fill="#000000"/>
+    
+    <!-- Study HQ letters -->
+    <text x="5" y="12" font-family="Arial, sans-serif" font-size="8" font-weight="bold" fill="#F59E0B" text-anchor="middle">S</text>
+    <text x="14.5" y="12" font-family="Arial, sans-serif" font-size="8" font-weight="bold" fill="#F59E0B" text-anchor="middle">H</text>
+  </g>
+</svg>
