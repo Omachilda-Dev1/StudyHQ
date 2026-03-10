@@ -253,133 +253,102 @@ export default function HomePage() {
           {/* Section Header */}
           <motion.div variants={itemVariants} className="text-center mb-16 sm:mb-20">
             <h2 className="text-4xl sm:text-5xl font-bold text-foreground mb-4">
-              Simple, transparent <span className="text-accent">pricing</span>
+              Currently <span className="text-accent">100% Free</span>
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Choose the plan that works best for you
+              All features are free while we grow our community. Premium features coming soon!
             </p>
           </motion.div>
 
-          {/* Pricing Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {[
-              {
-                name: 'Free',
-                price: '₦0',
-                period: 'forever',
-                description: 'Perfect for getting started',
-                features: [
-                  '10 practice tests per month',
-                  'Basic AI explanations',
-                  'Progress tracking',
-                  'Community access',
-                ],
-                cta: 'Start Free',
-                href: '/auth/signup',
-                popular: false,
-              },
-              {
-                name: 'Premium',
-                price: '₦2,500',
-                period: 'per month',
-                description: 'Best for serious students',
-                features: [
+          {/* Single Free Plan Card */}
+          <div className="max-w-2xl mx-auto">
+            <motion.div
+              variants={itemVariants}
+              whileHover={{ y: -8, scale: 1.02 }}
+              className="relative p-10 rounded-xl border-2 bg-amber-500 text-black border-amber-500 shadow-2xl"
+            >
+              <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 bg-black text-white text-sm font-semibold rounded-full">
+                Limited Time Offer
+              </div>
+
+              <div className="text-center mb-8">
+                <h3 className="text-3xl font-bold mb-2 text-black">
+                  Free for Everyone
+                </h3>
+                <p className="text-sm text-black/80">
+                  Get full access to all features at no cost
+                </p>
+              </div>
+
+              <div className="text-center mb-8">
+                <div className="flex items-baseline justify-center gap-2">
+                  <span className="text-6xl font-bold text-black">₦0</span>
+                  <span className="text-lg text-black/70">forever</span>
+                </div>
+                <p className="text-sm text-black/70 mt-2">No credit card required</p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                {[
                   'Unlimited practice tests',
-                  'Advanced AI tutor',
-                  'Detailed analytics',
-                  'Study Arena access',
-                  'Priority support',
-                  'Offline mode',
-                ],
-                cta: 'Get Premium',
-                href: '/auth/signup',
-                popular: true,
-              },
-              {
-                name: 'Family',
-                price: '₦5,000',
-                period: 'per month',
-                description: 'For families with multiple students',
-                features: [
-                  'Up to 5 student accounts',
-                  'All Premium features',
-                  'Parent dashboard',
-                  'Performance reports',
-                  'Dedicated support',
-                ],
-                cta: 'Get Family Plan',
-                href: '/auth/signup',
-                popular: false,
-              },
-            ].map((plan, i) => (
-              <motion.div
-                key={plan.name}
-                variants={itemVariants}
-                custom={i}
-                whileHover={{ y: -8, scale: 1.02 }}
-                className={`relative p-8 rounded-xl border-2 transition-all duration-300 shadow-lg ${
-                  plan.popular
-                    ? 'bg-amber-500 text-black border-amber-500 shadow-2xl'
-                    : 'bg-card text-foreground border-border hover:border-amber-500/50'
-                }`}
+                  'AI-powered question generation',
+                  'Instant AI explanations',
+                  'Detailed progress analytics',
+                  'Study Arena competitions',
+                  'Parent dashboard access',
+                  'All exam boards (JAMB, WAEC, NECO)',
+                  'Community support',
+                ].map((feature) => (
+                  <div key={feature} className="flex items-start gap-3">
+                    <svg
+                      className="w-5 h-5 mt-0.5 flex-shrink-0 text-black"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span className="text-sm text-black/90">{feature}</span>
+                  </div>
+                ))}
+              </div>
+
+              <Button
+                asChild
+                size="lg"
+                className="w-full bg-black hover:bg-black/90 text-white text-lg h-14"
               >
-                {plan.popular && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 bg-black text-white text-sm font-semibold rounded-full">
-                    Most Popular
-                  </div>
-                )}
+                <Link href="/auth/signup">Start Learning Free</Link>
+              </Button>
 
-                <div className="mb-6">
-                  <h3 className={`text-2xl font-bold mb-2 ${plan.popular ? 'text-black' : 'text-foreground'}`}>
-                    {plan.name}
-                  </h3>
-                  <p className={`text-sm ${plan.popular ? 'text-black/80' : 'text-muted-foreground'}`}>
-                    {plan.description}
-                  </p>
-                </div>
-
-                <div className="mb-6">
-                  <div className="flex items-baseline gap-2">
-                    <span className={`text-4xl font-bold ${plan.popular ? 'text-black' : 'text-foreground'}`}>
-                      {plan.price}
-                    </span>
-                    <span className={`text-sm ${plan.popular ? 'text-black/70' : 'text-muted-foreground'}`}>
-                      {plan.period}
-                    </span>
-                  </div>
-                </div>
-
-                <ul className="space-y-3 mb-8">
-                  {plan.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-3">
-                      <svg
-                        className={`w-5 h-5 mt-0.5 flex-shrink-0 ${plan.popular ? 'text-black' : 'text-amber-500'}`}
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                      </svg>
-                      <span className={`text-sm ${plan.popular ? 'text-black/90' : 'text-muted-foreground'}`}>
-                        {feature}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-
-                <Button
-                  asChild
-                  className={`w-full ${
-                    plan.popular
-                      ? 'bg-black hover:bg-black/90 text-white'
-                      : 'bg-amber-500 hover:bg-amber-600 text-black'
-                  }`}
-                >
-                  <Link href={plan.href}>{plan.cta}</Link>
-                </Button>
-              </motion.div>
-            ))}
+              <p className="text-center text-xs text-black/70 mt-4">
+                Join thousands of Nigerian students preparing for their exams
+              </p>
+            </motion.div>
           </div>
+
+          {/* Coming Soon Features */}
+          <motion.div variants={itemVariants} className="mt-16 text-center">
+            <p className="text-sm text-muted-foreground mb-6">
+              Premium features coming soon (for power users):
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              {[
+                'Offline Mode',
+                'Priority AI Support',
+                'Advanced Analytics',
+                'Custom Study Plans',
+                'Ad-Free Experience',
+              ].map((feature) => (
+                <div
+                  key={feature}
+                  className="px-4 py-2 rounded-full bg-card border border-border text-sm text-muted-foreground"
+                >
+                  {feature}
+                </div>
+              ))}
+            </div>
+          </motion.div>
         </motion.div>
       </section>
 

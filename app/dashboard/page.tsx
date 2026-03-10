@@ -18,6 +18,12 @@ export default function DashboardPage() {
   const [aiQuestion, setAiQuestion] = useState('')
   const [aiResponse, setAiResponse] = useState('')
   const [aiLoading, setAiLoading] = useState(false)
+  const [testSessions, setTestSessions] = useState<any[]>([])
+  const [stats, setStats] = useState({
+    studyStreak: 0,
+    totalTests: 0,
+    averageScore: 0,
+  })
 
   useEffect(() => {
     async function loadUserData() {
@@ -37,6 +43,48 @@ export default function DashboardPage() {
           .single()
         
         setProfile(profileData)
+
+        // Get test sessions
+        const { data: sessions } = await supabase
+          .from('test_sessions')
+          .select('*')
+          .eq('user_id', authUser.id)
+          .order('created_at', { ascending: false })
+          .limit(10)
+
+        if (sessions && sessions.length > 0) {
+          setTestSessions(sessions)
+
+          // Calculate real stats
+          const completedSessions = sessions.filter(s => s.status === 'completed')
+          const totalTests = completedSessions.length
+          const totalScore = completedSessions.reduce((sum, s) => sum + (s.score || 0), 0)
+          const averageScore = totalTests > 0 ? Math.round(totalScore / totalTests) : 0
+
+          // Calculate study streak (consecutive days with tests)
+          const today = new Date()
+          let streak = 0
+          const sessionDates = completedSessions.map(s => new Date(s.created_at).toDateString())
+          const uniqueDates = [...new Set(sessionDates)].sort((a, b) => new Date(b).getTime() - new Date(a).getTime())
+          
+          for (let i = 0; i < uniqueDates.length; i++) {
+            const sessionDate = new Date(uniqueDates[i])
+            const expectedDate = new Date(today)
+            expectedDate.setDate(today.getDate() - i)
+            
+            if (sessionDate.toDateString() === expectedDate.toDateString()) {
+              streak++
+            } else {
+              break
+            }
+          }
+
+          setStats({
+            studyStreak: streak,
+            totalTests,
+            averageScore,
+          })
+        }
       }
       
       setLoading(false)
@@ -47,21 +95,38 @@ export default function DashboardPage() {
 
   // Use real user data or fallback
   const userName = profile?.full_name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Student'
-  const studyStreak = 15 // TODO: Calculate from test_sessions
-  const totalTests = 42 // TODO: Count from test_sessions
-  const averageScore = 87 // TODO: Calculate from test_sessions
 
-  const mockRecommendedTopics = [
-    { id: 1, name: 'Photosynthesis', progress: 65, difficulty: 'Medium' },
-    { id: 2, name: 'Chemical Bonding', progress: 42, difficulty: 'Hard' },
-    { id: 3, name: 'Organic Chemistry', progress: 78, difficulty: 'Medium' },
-  ]
+  // Format test history from real data
+  const testHistory = testSessions.map(session => {
+    const date = new Date(session.created_at)
+    const now = new Date()
+    const diffTime = Math.abs(now.getTime() - date.getTime())
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+    
+    let dateStr = ''
+    if (diffDays === 0) dateStr = 'Today'
+    else if (diffDays === 1) dateStr = 'Yesterday'
+    else if (diffDays < 7) dateStr = `${diffDays} days ago`
+    else if (diffDays < 30) dateStr = `${Math.floor(diffDays / 7)} weeks ago`
+    else dateStr = `${Math.floor(diffDays / 30)} months ago`
 
-  const mockTestHistory = [
-    { id: 1, name: 'Biology - Final Exam Mock', score: 92, date: '2 days ago', status: 'Excellent' },
-    { id: 2, name: 'Chemistry - Periodic Table', score: 78, date: '1 week ago', status: 'Good' },
-    { id: 3, name: 'Mathematics - Calculus', score: 85, date: '2 weeks ago', status: 'Good' },
-  ]
+    const score = session.score || 0
+    let status = 'Needs Work'
+    if (score >= 90) status = 'Excellent'
+    else if (score >= 75) status = 'Good'
+    else if (score >= 60) status = 'Fair'
+
+    return {
+      id: session.id,
+      name: `${session.subject || 'Test'} - ${session.exam_type || 'Practice'}`,
+      score,
+      date: dateStr,
+      status,
+    }
+  })
+
+  // Show message if no tests yet
+  const hasNoTests = testSessions.length === 0
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -157,6 +222,9 @@ export default function DashboardPage() {
                   Let's keep your momentum going. You're doing great!
                 </p>
               </div>
+              <Button variant="outline" asChild className="hidden sm:flex">
+                <Link href="/">Back to Home</Link>
+              </Button>
             </div>
           </motion.div>
 
@@ -239,26 +307,26 @@ export default function DashboardPage() {
               {
                 icon: Flame,
                 label: 'Study Streak',
-                value: studyStreak,
+                value: stats.studyStreak,
                 unit: 'days',
                 color: 'from-orange-400 to-red-500',
-                trend: '+3',
+                trend: stats.studyStreak > 0 ? `+${stats.studyStreak}` : '0',
               },
               {
                 icon: BookOpen,
                 label: 'Tests Completed',
-                value: totalTests,
+                value: stats.totalTests,
                 unit: '',
                 color: 'from-blue-400 to-blue-600',
-                trend: '+8',
+                trend: stats.totalTests > 0 ? `+${stats.totalTests}` : '0',
               },
               {
                 icon: Award,
                 label: 'Average Score',
-                value: averageScore,
+                value: stats.averageScore,
                 unit: '%',
                 color: 'from-green-400 to-emerald-600',
-                trend: '+5',
+                trend: stats.averageScore > 0 ? `${stats.averageScore}%` : '0%',
               },
             ].map((stat, i) => {
               const Icon = stat.icon
@@ -295,68 +363,84 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between">
                 <h2 className="text-2xl font-bold text-foreground">Recommended for You</h2>
                 <Link href="/practice/setup" className="text-sm text-accent hover:text-accent/80 font-semibold flex items-center gap-1">
-                  View All
+                  Start Practice
                   <ChevronRight className="w-4 h-4" />
                 </Link>
               </div>
 
-              <div className="space-y-3">
-                {mockRecommendedTopics.map((topic, i) => (
+              {hasNoTests ? (
+                <motion.div
+                  variants={itemVariants}
+                  className="p-8 rounded-lg bg-card border border-border/50 text-center"
+                >
+                  <BookOpen className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold text-foreground mb-2">No tests yet</h3>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Start your first practice test to see personalized recommendations
+                  </p>
+                  <Button asChild className="bg-amber-500 hover:bg-amber-600 text-black">
+                    <Link href="/practice/setup">Start Practice Test</Link>
+                  </Button>
+                </motion.div>
+              ) : (
+                <div className="space-y-3">
                   <motion.div
-                    key={topic.id}
-                    custom={i}
                     variants={itemVariants}
                     whileHover={{ x: 4 }}
                     className="p-5 rounded-lg bg-card border border-border/50 hover:border-accent/50 transition-all duration-300 group cursor-pointer"
                   >
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-foreground mb-2">{topic.name}</h3>
-                        <div className="flex items-center gap-3">
-                          <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
-                            <motion.div
-                              className="h-full bg-gradient-to-r from-accent to-amber-400"
-                              initial={{ width: 0 }}
-                              animate={{ width: `${topic.progress}%` }}
-                              transition={{ duration: 0.8, delay: i * 0.1 }}
-                            />
-                          </div>
-                          <span className="text-xs font-semibold text-muted-foreground whitespace-nowrap">{topic.progress}%</span>
+                    <Link href="/practice/setup">
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex-1">
+                          <h3 className="font-semibold text-foreground mb-2">Continue Learning</h3>
+                          <p className="text-sm text-muted-foreground">
+                            Based on your recent performance, we recommend practicing more {testSessions[0]?.subject || 'topics'}
+                          </p>
                         </div>
-                        <p className="text-xs text-muted-foreground mt-2">Difficulty: {topic.difficulty}</p>
+                        <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-accent transition-colors" />
                       </div>
-                      <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-accent transition-colors" />
-                    </div>
+                    </Link>
                   </motion.div>
-                ))}
-              </div>
+                </div>
+              )}
             </motion.div>
 
             {/* Recent Activity */}
             <motion.div variants={itemVariants} className="space-y-4">
               <h2 className="text-2xl font-bold text-foreground">Recent Activity</h2>
               
-              <div className="space-y-3">
-                {mockTestHistory.slice(0, 2).map((test, i) => (
-                  <motion.div
-                    key={test.id}
-                    custom={i}
-                    variants={itemVariants}
-                    className="p-4 rounded-lg bg-card border border-border/50 hover:border-accent/50 transition-all duration-300"
-                  >
-                    <div className="flex items-start justify-between gap-3 mb-2">
-                      <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-foreground text-sm truncate">{test.name}</p>
-                        <p className="text-xs text-muted-foreground mt-1">{test.date}</p>
+              {hasNoTests ? (
+                <div className="p-6 rounded-lg bg-card border border-border/50 text-center">
+                  <Clock className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+                  <p className="text-sm text-muted-foreground">
+                    Your recent test activity will appear here
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {testHistory.slice(0, 2).map((test, i) => (
+                    <motion.div
+                      key={test.id}
+                      custom={i}
+                      variants={itemVariants}
+                      className="p-4 rounded-lg bg-card border border-border/50 hover:border-accent/50 transition-all duration-300"
+                    >
+                      <div className="flex items-start justify-between gap-3 mb-2">
+                        <div className="flex-1 min-w-0">
+                          <p className="font-semibold text-foreground text-sm truncate">{test.name}</p>
+                          <p className="text-xs text-muted-foreground mt-1">{test.date}</p>
+                        </div>
+                        <div className="text-right flex-shrink-0">
+                          <p className="font-bold text-accent text-sm">{test.score}%</p>
+                          <p className={`text-xs font-semibold ${
+                            test.score >= 75 ? 'text-green-500' : test.score >= 60 ? 'text-yellow-500' : 'text-red-500'
+                          }`}>{test.status}</p>
+                        </div>
                       </div>
-                      <div className="text-right flex-shrink-0">
-                        <p className="font-bold text-accent text-sm">{test.score}%</p>
-                        <p className="text-xs text-green-500 font-semibold">{test.status}</p>
-                      </div>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
+                    </motion.div>
+                  ))}
+                </div>
+              )}
 
               {/* Next Study Goal */}
               <motion.div
@@ -372,11 +456,11 @@ export default function DashboardPage() {
                       <motion.div
                         className="h-full bg-accent"
                         initial={{ width: 0 }}
-                        animate={{ width: '84%' }}
+                        animate={{ width: `${Math.min((stats.totalTests / 50) * 100, 100)}%` }}
                         transition={{ duration: 1, delay: 0.5 }}
                       />
                     </div>
-                    <p className="text-xs text-muted-foreground mt-2">42/50 tests completed</p>
+                    <p className="text-xs text-muted-foreground mt-2">{stats.totalTests}/50 tests completed</p>
                   </div>
                 </div>
               </motion.div>
