@@ -132,36 +132,45 @@ export default function HomePage() {
                 icon: <BookOpen className="w-6 h-6" />,
                 title: 'AI-Powered Practice',
                 description: 'Unlimited practice tests with intelligent feedback tailored to your learning style',
+                href: '/practice/setup',
               },
               {
                 icon: <Brain className="w-6 h-6" />,
                 title: 'Smart AI Tutor',
                 description: 'Get instant explanations and personalized guidance from our advanced AI tutor',
+                href: '/practice/setup',
               },
               {
                 icon: <Trophy className="w-6 h-6" />,
                 title: 'Study Arena',
                 description: 'Compete with peers in real-time challenges and track your progress',
+                href: '/arena',
               },
               {
                 icon: <Target className="w-6 h-6" />,
                 title: 'Parent Insights',
                 description: 'Monitor student progress and get detailed performance analytics',
+                href: '/parent/dashboard',
               },
             ].map((feature, i) => (
-              <motion.div
-                key={feature.title}
-                variants={itemVariants}
-                custom={i}
-                whileHover={{ y: -8 }}
-                className="group p-6 sm:p-8 rounded-xl bg-amber-500 text-black border-2 border-amber-500 hover:border-amber-600 transition-all duration-300 shadow-lg hover:shadow-xl"
-              >
-                <div className="w-12 h-12 rounded-lg bg-black/10 text-black mb-4 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                  {feature.icon}
-                </div>
-                <h3 className="text-xl font-semibold text-black mb-2">{feature.title}</h3>
-                <p className="text-black/80 leading-relaxed">{feature.description}</p>
-              </motion.div>
+              <Link key={feature.title} href={feature.href}>
+                <motion.div
+                  variants={itemVariants}
+                  custom={i}
+                  whileHover={{ y: -8, scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="group p-6 sm:p-8 rounded-xl bg-amber-500 text-black border-2 border-amber-500 hover:border-amber-600 transition-all duration-300 shadow-lg hover:shadow-2xl cursor-pointer"
+                >
+                  <div className="w-12 h-12 rounded-lg bg-black/10 text-black mb-4 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                    {feature.icon}
+                  </div>
+                  <h3 className="text-xl font-semibold text-black mb-2">{feature.title}</h3>
+                  <p className="text-black/80 leading-relaxed">{feature.description}</p>
+                  <div className="mt-4 flex items-center text-black font-semibold group-hover:translate-x-2 transition-transform">
+                    Learn more <ArrowRight className="w-4 h-4 ml-2" />
+                  </div>
+                </motion.div>
+              </Link>
             ))}
           </div>
         </motion.div>

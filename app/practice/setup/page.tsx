@@ -11,6 +11,8 @@ import { ChevronRight } from 'lucide-react'
 export default function PracticeSetupPage() {
   const router = useRouter()
   const [currentStep, setCurrentStep] = useState(1)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [formData, setFormData] = useState({
     level: '',
     examType: '',
@@ -43,10 +45,39 @@ export default function PracticeSetupPage() {
     }
   }
 
-  const handleStartTest = () => {
-    // Mock test ID - in real app, would create test and get ID
-    const testId = Math.random().toString(36).substr(2, 9)
-    router.push(`/practice/${testId}`)
+  const handleStartTest = async () => {
+    setLoading(true)
+    setError(null)
+    
+    try {
+      // Call API to generate questions with AI
+      const response = await fetch('/api/questions/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          subject: formData.subject,
+          level: formData.level,
+          examType: formData.examType,
+          difficulty: formData.difficulty,
+          count: formData.questionCount,
+        }),
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to generate questions')
+      }
+
+      const data = await response.json()
+      
+      // Store questions in sessionStorage instead of URL
+      const testId = data.testId || Math.random().toString(36).substr(2, 9)
+      sessionStorage.setItem(`test_${testId}`, JSON.stringify(data.questions))
+      router.push(`/practice/${testId}`)
+    } catch (err) {
+      console.error('Error generating questions:', err)
+      setError('Failed to generate questions. Please try again.')
+      setLoading(false)
+    }
   }
 
   const canProceed = () => {
@@ -221,6 +252,12 @@ export default function PracticeSetupPage() {
           </Card>
 
           {/* Navigation Buttons */}
+          {error && (
+            <div className="mb-4 p-4 bg-red-500/10 border border-red-500 rounded-lg text-red-500 text-sm">
+              {error}
+            </div>
+          )}
+          
           <div className="flex gap-3">
             {currentStep > 1 && (
               <Button
@@ -244,11 +281,20 @@ export default function PracticeSetupPage() {
             ) : (
               <Button
                 onClick={handleStartTest}
-                disabled={!canProceed()}
+                disabled={!canProceed() || loading}
                 className="flex-1 bg-amber-500 hover:bg-amber-600 text-black"
               >
-                Start Test
-                <ChevronRight className="w-4 h-4 ml-2" />
+                {loading ? (
+                  <>
+                    <span className="animate-spin mr-2">⏳</span>
+                    Generating Questions...
+                  </>
+                ) : (
+                  <>
+                    Start Test
+                    <ChevronRight className="w-4 h-4 ml-2" />
+                  </>
+                )}
               </Button>
             )}
           </div>

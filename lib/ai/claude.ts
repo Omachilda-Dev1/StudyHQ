@@ -1,29 +1,19 @@
-import Anthropic from '@anthropic-ai/sdk'
 import OpenAI from 'openai'
+import { GoogleGenerativeAI } from '@google/generative-ai'
 
-// Initialize AI clients (only if API keys are provided)
-const anthropic = process.env.ANTHROPIC_API_KEY 
-  ? new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
-  : null
-
-const openai = process.env.OPENAI_API_KEY
-  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
-  : null
-
+// Initialize FREE AI clients only (Groq and Gemini)
 // Groq (uses OpenAI SDK with custom base URL)
 const groq = process.env.GROQ_API_KEY
   ? new OpenAI({ 
       apiKey: process.env.GROQ_API_KEY,
-      baseURL: 'https://api.groq.com/openai/v1'
+      baseURL: 'https://api.groq.com/openai/v1',
+      dangerouslyAllowBrowser: false,
     })
   : null
 
-// Google Gemini (uses OpenAI SDK with custom base URL)
-const gemini = process.env.GEMINI_API_KEY
-  ? new OpenAI({
-      apiKey: process.env.GEMINI_API_KEY,
-      baseURL: 'https://generativelanguage.googleapis.com/v1beta/openai/'
-    })
+// Google Gemini (native SDK)
+const geminiClient = process.env.GEMINI_API_KEY
+  ? new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
   : null
 
 export interface ClaudeMessage {
@@ -41,7 +31,7 @@ export interface ClaudeResponse {
 
 /**
  * Send a message to AI and get a response
- * Tries providers in order: Groq (fastest/free) → Gemini (free) → OpenAI (cheap) → Claude (fallback)
+ * Uses FREE providers only: Groq (fastest) → Gemini (backup)
  */
 export async function sendClaudeMessage(
   messages: ClaudeMessage[],
@@ -52,19 +42,23 @@ export async function sendClaudeMessage(
     systemPrompt?: string
   }
 ): Promise<ClaudeResponse> {
+  console.log('sendClaudeMessage called with', messages.length, 'messages')
+  
   // Try Groq first (FASTEST and FREE!)
   if (groq) {
     try {
+      console.log('Trying Groq API...')
       const response = await groq.chat.completions.create({
-        model: 'llama-3.3-70b-versatile', // Fast and smart!
+        model: 'llama-3.3-70b-versatile',
         messages: [
           ...(options?.systemPrompt ? [{ role: 'system' as const, content: options.systemPrompt }] : []),
           ...messages.map(msg => ({ role: msg.role, content: msg.content })),
         ],
         temperature: options?.temperature || 0.7,
-        max_tokens: options?.maxTokens || 2000,
+        max_tokens: options?.maxTokens || 4096, // Increased for longer responses
       })
 
+      console.log('Groq API success!')
       return {
         content: response.choices[0]?.message?.content || '',
         usage: {
@@ -72,98 +66,53 @@ export async function sendClaudeMessage(
           output_tokens: response.usage?.completion_tokens || 0,
         },
       }
-    } catch (error) {
-      console.error('Groq API error:', error)
-      // Fall through to next provider
+    } catch (error: any) {
+      console.error('Groq API error:', error.message)
+      console.error('Groq error details:', error)
+      // Fall through to Gemini
     }
+  } else {
+    console.log('Groq not configured, skipping...')
   }
 
-  // Try Gemini (FREE and good!)
-  if (gemini) {
+  // Try Gemini (FREE backup)
+  if (geminiClient) {
     try {
-      const response = await gemini.chat.completions.create({
-        model: 'gemini-1.5-flash', // Fast and free!
-        messages: [
-          ...(options?.systemPrompt ? [{ role: 'system' as const, content: options.systemPrompt }] : []),
-          ...messages.map(msg => ({ role: msg.role, content: msg.content })),
-        ],
-        temperature: options?.temperature || 0.7,
-        max_tokens: options?.maxTokens || 2000,
-      })
-
-      return {
-        content: response.choices[0]?.message?.content || '',
-        usage: {
-          input_tokens: response.usage?.prompt_tokens || 0,
-          output_tokens: response.usage?.completion_tokens || 0,
-        },
-      }
-    } catch (error) {
-      console.error('Gemini API error:', error)
-      // Fall through to next provider
-    }
-  }
-
-  // Try OpenAI (cheap and reliable)
-  if (openai) {
-    try {
-      const response = await openai.chat.completions.create({
-        model: 'gpt-4o-mini', // Cheap and fast!
-        messages: [
-          ...(options?.systemPrompt ? [{ role: 'system' as const, content: options.systemPrompt }] : []),
-          ...messages.map(msg => ({ role: msg.role, content: msg.content })),
-        ],
-        temperature: options?.temperature || 0.7,
-        max_tokens: options?.maxTokens || 2000,
-      })
-
-      return {
-        content: response.choices[0]?.message?.content || '',
-        usage: {
-          input_tokens: response.usage?.prompt_tokens || 0,
-          output_tokens: response.usage?.completion_tokens || 0,
-        },
-      }
-    } catch (error) {
-      console.error('OpenAI API error:', error)
-      // Fall through to Anthropic if available
-    }
-  }
-
-  // Fallback to Anthropic if configured
-  if (anthropic) {
-    try {
-      const response = await anthropic.messages.create({
-        model: options?.model || 'claude-sonnet-4-20250514',
-        max_tokens: options?.maxTokens || 4096,
-        temperature: options?.temperature || 1,
-        system: options?.systemPrompt,
-        messages: messages.map(msg => ({
-          role: msg.role,
-          content: msg.content,
-        })),
-      })
-
-      const textContent = response.content.find(block => block.type === 'text')
+      console.log('Trying Gemini API...')
+      const model = geminiClient.getGenerativeModel({ model: 'gemini-1.5-flash' })
       
+      // Combine system prompt and messages
+      const fullPrompt = [
+        options?.systemPrompt || '',
+        ...messages.map(m => `${m.role}: ${m.content}`)
+      ].filter(Boolean).join('\n\n')
+      
+      const result = await model.generateContent(fullPrompt)
+      const response = await result.response
+      const text = response.text()
+      
+      console.log('Gemini API success!')
       return {
-        content: textContent?.type === 'text' ? textContent.text : '',
+        content: text,
         usage: {
-          input_tokens: response.usage.input_tokens,
-          output_tokens: response.usage.output_tokens,
+          input_tokens: 0,
+          output_tokens: 0,
         },
       }
-    } catch (error) {
-      console.error('Claude API error:', error)
-      throw new Error('Failed to get response from Claude')
+    } catch (error: any) {
+      console.error('Gemini API error:', error.message)
+      console.error('Gemini error details:', error)
+      throw new Error(`Failed to get response from Gemini: ${error.message}`)
     }
+  } else {
+    console.log('Gemini not configured, skipping...')
   }
 
-  throw new Error('No AI provider configured. Please add GROQ_API_KEY, GEMINI_API_KEY, OPENAI_API_KEY, or ANTHROPIC_API_KEY to .env.local')
+  throw new Error('No FREE AI provider configured. Please add GROQ_API_KEY or GEMINI_API_KEY to .env.local')
 }
 
 /**
- * Stream a response from Claude (for chat interface)
+ * Stream a response from AI (currently not supported for Groq/Gemini)
  */
 export async function* streamClaudeMessage(
   messages: ClaudeMessage[],
@@ -174,47 +123,39 @@ export async function* streamClaudeMessage(
     systemPrompt?: string
   }
 ): AsyncGenerator<string, void, unknown> {
-  try {
-    const stream = await anthropic.messages.stream({
-      model: options?.model || 'claude-sonnet-4-20250514',
-      max_tokens: options?.maxTokens || 4096,
-      temperature: options?.temperature || 1,
-      system: options?.systemPrompt,
-      messages: messages.map(msg => ({
-        role: msg.role,
-        content: msg.content,
-      })),
-    })
-
-    for await (const chunk of stream) {
-      if (
-        chunk.type === 'content_block_delta' &&
-        chunk.delta.type === 'text_delta'
-      ) {
-        yield chunk.delta.text
-      }
-    }
-  } catch (error) {
-    console.error('Claude streaming error:', error)
-    throw new Error('Failed to stream response from Claude')
-  }
+  // Streaming not implemented for free providers
+  // Fall back to regular message and yield all at once
+  const response = await sendClaudeMessage(messages, options)
+  yield response.content
 }
 
 /**
- * Parse JSON response from Claude with error handling
+ * Parse JSON response from AI with error handling
  */
 export function parseClaudeJSON<T>(content: string): T {
   try {
     // Remove markdown code blocks if present
-    const cleaned = content
+    let cleaned = content
       .replace(/```json\n?/g, '')
       .replace(/```\n?/g, '')
       .trim()
     
+    // Fix common JSON issues from AI
+    // Remove trailing commas before closing brackets
+    cleaned = cleaned.replace(/,(\s*[}\]])/g, '$1')
+    
+    // Try to fix incomplete JSON by finding the last complete object
+    if (!cleaned.endsWith(']')) {
+      const lastCompleteIndex = cleaned.lastIndexOf('},')
+      if (lastCompleteIndex > 0) {
+        cleaned = cleaned.substring(0, lastCompleteIndex + 1) + ']'
+      }
+    }
+    
     return JSON.parse(cleaned) as T
   } catch (error) {
-    console.error('Failed to parse Claude JSON:', error)
-    console.error('Content:', content)
-    throw new Error('Invalid JSON response from Claude')
+    console.error('Failed to parse AI JSON:', error)
+    console.error('Content:', content.substring(0, 500) + '...')
+    throw new Error('Invalid JSON response from AI')
   }
 }

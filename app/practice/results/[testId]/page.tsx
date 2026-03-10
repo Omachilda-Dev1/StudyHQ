@@ -1,6 +1,7 @@
 'use client'
 
-import { useSearchParams, useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -9,20 +10,49 @@ import { Footer } from '@/components/layout/Footer'
 import { CheckCircle2, TrendingUp, Target, Award } from 'lucide-react'
 
 export default function ResultsPage() {
-  const searchParams = useSearchParams()
   const router = useRouter()
+  const params = useParams()
+  const testId = params.testId as string
 
-  const score = parseInt(searchParams.get('score') || '0')
-  const correct = parseInt(searchParams.get('correct') || '0')
-  const total = parseInt(searchParams.get('total') || '5')
+  // Load real test results from sessionStorage
+  const [results, setResults] = useState<any>(null)
+  useEffect(() => {
+    const storedResults = sessionStorage.getItem(`results_${testId}`)
+    if (storedResults) {
+      setResults(JSON.parse(storedResults))
+    }
+  }, [testId])
 
-  // Mock data for charts
-  const topicAccuracy = [
-    { topic: 'Biology', accuracy: 92 },
-    { topic: 'Chemistry', accuracy: 78 },
-    { topic: 'Physics', accuracy: 85 },
-    { topic: 'Mathematics', accuracy: 88 },
-  ]
+  if (!results) {
+    return (
+      <main className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin text-4xl mb-4">⏳</div>
+          <p className="text-lg text-muted-foreground">Loading results...</p>
+        </div>
+      </main>
+    )
+  }
+
+  const { score, correct, total, questions } = results
+
+  // Calculate topic accuracy from real data
+  const topicAccuracy: { [key: string]: { correct: number; total: number } } = {}
+  questions.forEach((q: any) => {
+    const topic = q.topic || 'General'
+    if (!topicAccuracy[topic]) {
+      topicAccuracy[topic] = { correct: 0, total: 0 }
+    }
+    topicAccuracy[topic].total++
+    if (q.isCorrect) {
+      topicAccuracy[topic].correct++
+    }
+  })
+
+  const topicAccuracyArray = Object.entries(topicAccuracy).map(([topic, data]) => ({
+    topic,
+    accuracy: Math.round((data.correct / data.total) * 100)
+  }))
 
   const getPerformanceLevel = (score: number) => {
     if (score >= 90) return { level: 'Outstanding', color: 'text-amber-500', bg: 'bg-amber-500', icon: 'text-black' }
@@ -125,7 +155,7 @@ export default function ResultsPage() {
             <h2 className="text-2xl font-bold mb-6">Accuracy by Topic</h2>
 
             <div className="space-y-4">
-              {topicAccuracy.map((item) => (
+              {topicAccuracyArray.map((item) => (
                 <div key={item.topic}>
                   <div className="flex justify-between mb-2">
                     <span className="font-medium">{item.topic}</span>

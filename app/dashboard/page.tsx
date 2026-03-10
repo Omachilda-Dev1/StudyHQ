@@ -8,17 +8,20 @@ import { StatsCard } from '@/components/cards/StatsCard'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { motion } from 'framer-motion'
-import { ChevronRight, Flame, TrendingUp, BookOpen, Zap, Award, Clock, Target } from 'lucide-react'
-import { createClient } from '@/lib/supabase/client'
+import { ChevronRight, Flame, TrendingUp, BookOpen, Zap, Award, Clock, Target, Brain, Trophy, Send, Sparkles } from 'lucide-react'
+import { createSupabaseClient } from '@/lib/supabase/client'
 
 export default function DashboardPage() {
   const [user, setUser] = useState<any>(null)
   const [profile, setProfile] = useState<any>(null)
   const [loading, setLoading] = useState(true)
+  const [aiQuestion, setAiQuestion] = useState('')
+  const [aiResponse, setAiResponse] = useState('')
+  const [aiLoading, setAiLoading] = useState(false)
 
   useEffect(() => {
     async function loadUserData() {
-      const supabase = createClient()
+      const supabase = createSupabaseClient()
       
       // Get current user
       const { data: { user: authUser } } = await supabase.auth.getUser()
@@ -73,6 +76,65 @@ export default function DashboardPage() {
     visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
   }
 
+  const handleAskAI = async () => {
+    if (!aiQuestion.trim()) return
+    
+    setAiLoading(true)
+    setAiResponse('')
+    
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: aiQuestion }),
+      })
+      
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(errorData.error || 'Failed to get AI response')
+      }
+      
+      const data = await response.json()
+      setAiResponse(data.answer || 'Sorry, I could not generate a response.')
+    } catch (error) {
+      console.error('AI Error:', error)
+      setAiResponse('Sorry, there was an error processing your question. Please check your API keys and try again.')
+    } finally {
+      setAiLoading(false)
+    }
+  }
+
+  const features = [
+    {
+      icon: BookOpen,
+      title: 'AI-Powered Practice',
+      description: 'Unlimited practice tests with intelligent feedback',
+      href: '/practice/setup',
+      color: 'from-blue-400 to-blue-600',
+    },
+    {
+      icon: Brain,
+      title: 'Smart AI Tutor',
+      description: 'Get instant explanations and guidance',
+      href: '/practice/setup',
+      color: 'from-purple-400 to-purple-600',
+    },
+    {
+      icon: Trophy,
+      title: 'Study Arena',
+      description: 'Compete with peers in real-time',
+      href: '/arena',
+      color: 'from-amber-400 to-amber-600',
+    },
+    {
+      icon: Target,
+      title: 'Parent Insights',
+      description: 'Monitor progress and analytics',
+      href: '/parent/dashboard',
+      color: 'from-green-400 to-green-600',
+    },
+  ]
+
   return (
     <main className="min-h-screen flex flex-col bg-background">
       <Header variant="dashboard" />
@@ -98,17 +160,77 @@ export default function DashboardPage() {
             </div>
           </motion.div>
 
-          {/* Quick Start Button */}
+          {/* AI Chat Box */}
           <motion.div variants={itemVariants}>
-            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-              <Button size="lg" asChild className="bg-accent hover:bg-accent/90 text-accent-foreground px-8 h-12 text-base font-semibold">
-                <Link href="/practice/setup" className="flex items-center gap-2">
-                  <Zap className="w-4 h-4" />
-                  Start a Practice Test
-                  <ChevronRight className="w-4 h-4 ml-2" />
-                </Link>
-              </Button>
-            </motion.div>
+            <Card className="p-6 bg-gradient-to-br from-amber-500/10 to-amber-500/5 border-amber-500/30">
+              <div className="flex items-center gap-2 mb-4">
+                <Sparkles className="w-5 h-5 text-amber-500" />
+                <h2 className="text-xl font-bold text-foreground">Ask AI Anything</h2>
+              </div>
+              
+              <div className="space-y-4">
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={aiQuestion}
+                    onChange={(e) => setAiQuestion(e.target.value)}
+                    onKeyPress={(e) => e.key === 'Enter' && handleAskAI()}
+                    placeholder="Ask me anything about your studies..."
+                    className="flex-1 px-4 py-3 rounded-lg bg-background border border-border focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 transition-all"
+                    disabled={aiLoading}
+                  />
+                  <Button
+                    onClick={handleAskAI}
+                    disabled={aiLoading || !aiQuestion.trim()}
+                    className="bg-amber-500 hover:bg-amber-600 text-black px-6"
+                  >
+                    {aiLoading ? (
+                      <span className="animate-spin">⏳</span>
+                    ) : (
+                      <Send className="w-4 h-4" />
+                    )}
+                  </Button>
+                </div>
+                
+                {aiResponse && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="p-4 rounded-lg bg-background border border-border"
+                  >
+                    <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">{aiResponse}</p>
+                  </motion.div>
+                )}
+              </div>
+            </Card>
+          </motion.div>
+
+          {/* Features Grid */}
+          <motion.div variants={itemVariants}>
+            <h2 className="text-2xl font-bold text-foreground mb-4">Quick Access</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {features.map((feature, i) => {
+                const Icon = feature.icon
+                return (
+                  <Link key={feature.title} href={feature.href}>
+                    <motion.div
+                      whileHover={{ y: -4, scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="p-5 rounded-xl bg-amber-500 text-black border-2 border-amber-500 hover:border-amber-600 transition-all duration-300 shadow-lg hover:shadow-xl cursor-pointer group h-full"
+                    >
+                      <div className={`w-10 h-10 rounded-lg bg-black/10 text-black mb-3 flex items-center justify-center group-hover:scale-110 transition-transform`}>
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <h3 className="font-semibold text-black mb-1 text-sm">{feature.title}</h3>
+                      <p className="text-xs text-black/80 leading-relaxed">{feature.description}</p>
+                      <div className="mt-3 flex items-center text-black text-xs font-semibold group-hover:translate-x-1 transition-transform">
+                        Open <ChevronRight className="w-3 h-3 ml-1" />
+                      </div>
+                    </motion.div>
+                  </Link>
+                )
+              })}
+            </div>
           </motion.div>
 
           {/* Stats Grid */}

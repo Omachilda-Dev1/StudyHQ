@@ -25,44 +25,80 @@ export async function generateQuestions(
   params: QuestionGenerationParams
 ): Promise<GeneratedQuestionsResult> {
   try {
-    // Check cache first to save API costs
-    const cachedQuestions = await getCachedQuestions(params)
-    if (cachedQuestions.length >= params.count) {
+    console.log('Starting question generation with params:', params)
+
+    // For large question counts, generate in batches
+    if (params.count > 15) {
+      console.log(`Generating ${params.count} questions in batches...`)
+      const batchSize = 10
+      const batches = Math.ceil(params.count / batchSize)
+      const allQuestions: Question[] = []
+      
+      for (let i = 0; i < batches; i++) {
+        const batchCount = Math.min(batchSize, params.count - allQuestions.length)
+        console.log(`Generating batch ${i + 1}/${batches} (${batchCount} questions)`)
+        
+        const batchParams = { ...params, count: batchCount }
+        const prompt = generateQuestionPrompt(batchParams)
+        
+        const response = await sendClaudeMessage(
+          [{ role: 'user', content: prompt }],
+          {
+            systemPrompt: QUESTION_GENERATION_SYSTEM_PROMPT,
+            temperature: 0.8,
+            maxTokens: 8192,
+          }
+        )
+        
+        const batchQuestions = parseClaudeJSON<Question[]>(response.content)
+        allQuestions.push(...batchQuestions)
+        
+        console.log(`Batch ${i + 1} complete: ${batchQuestions.length} questions`)
+      }
+      
+      const validatedQuestions = await validateQuestions(allQuestions)
+      console.log('All batches complete:', validatedQuestions.length, 'total questions')
+      
       return {
-        questions: cachedQuestions.slice(0, params.count),
-        cached: true,
+        questions: validatedQuestions.slice(0, params.count),
+        cached: false,
         tokensUsed: { input: 0, output: 0 },
       }
     }
 
-    // Generate new questions
+    // For smaller counts, generate all at once
+    console.log('Generating prompt...')
     const prompt = generateQuestionPrompt(params)
+    console.log('Prompt generated, calling AI...')
+    
     const response = await sendClaudeMessage(
       [{ role: 'user', content: prompt }],
       {
         systemPrompt: QUESTION_GENERATION_SYSTEM_PROMPT,
-        temperature: 0.8, // Some creativity but not too random
-        maxTokens: 4096,
+        temperature: 0.8,
+        maxTokens: 8192,
       }
     )
 
-    // Parse the response
+    console.log('AI response received, parsing...')
+    console.log('Response content:', response.content.substring(0, 200))
+
     const questions = parseClaudeJSON<Question[]>(response.content)
+    console.log('Questions parsed:', questions.length)
 
-    // Validate questions
     const validatedQuestions = await validateQuestions(questions)
-
-    // Cache the questions for future use
-    await cacheQuestions(params, validatedQuestions)
+    console.log('Questions validated:', validatedQuestions.length)
 
     return {
       questions: validatedQuestions,
       cached: false,
       tokensUsed: response.usage,
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Question generation error:', error)
-    throw new Error('Failed to generate questions. Please try again.')
+    console.error('Error message:', error.message)
+    console.error('Error stack:', error.stack)
+    throw new Error(`Failed to generate questions: ${error.message}`)
   }
 }
 

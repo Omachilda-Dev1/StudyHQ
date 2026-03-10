@@ -6,40 +6,6 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Clock, ChevronLeft, ChevronRight } from 'lucide-react'
 
-// Mock questions data
-const mockQuestions = [
-  {
-    id: 1,
-    question: 'Which of the following is the powerhouse of the cell?',
-    options: ['Nucleus', 'Mitochondria', 'Ribosome', 'Endoplasmic Reticulum'],
-    correct: 'Mitochondria',
-  },
-  {
-    id: 2,
-    question: 'What is the chemical formula for glucose?',
-    options: ['C₆H₁₂O₆', 'C₅H₁₂O₅', 'C₆H₁₂O₅', 'C₇H₁₂O₆'],
-    correct: 'C₆H₁₂O₆',
-  },
-  {
-    id: 3,
-    question: 'Which planet is known as the Red Planet?',
-    options: ['Venus', 'Mars', 'Mercury', 'Jupiter'],
-    correct: 'Mars',
-  },
-  {
-    id: 4,
-    question: 'What is the square root of 144?',
-    options: ['10', '11', '12', '13'],
-    correct: '12',
-  },
-  {
-    id: 5,
-    question: 'Who wrote "Romeo and Juliet"?',
-    options: ['Jane Austen', 'William Shakespeare', 'Mark Twain', 'Charles Dickens'],
-    correct: 'William Shakespeare',
-  },
-]
-
 export default function TestPage() {
   const router = useRouter()
   const params = useParams()
@@ -49,6 +15,39 @@ export default function TestPage() {
   const [selectedAnswers, setSelectedAnswers] = useState<{ [key: number]: string }>({})
   const [timeRemaining, setTimeRemaining] = useState(300) // 5 minutes
   const [submitted, setSubmitted] = useState(false)
+  const [questions, setQuestions] = useState<any[]>([])
+
+  // Load questions from sessionStorage
+  useEffect(() => {
+    const storedQuestions = sessionStorage.getItem(`test_${testId}`)
+    if (storedQuestions) {
+      try {
+        const parsedQuestions = JSON.parse(storedQuestions)
+        setQuestions(parsedQuestions)
+      } catch (err) {
+        console.error('Failed to parse questions:', err)
+        // Use fallback questions
+        setQuestions([
+          {
+            id: 1,
+            question: 'Which of the following is the powerhouse of the cell?',
+            options: ['Nucleus', 'Mitochondria', 'Ribosome', 'Endoplasmic Reticulum'],
+            correct: 'Mitochondria',
+          },
+        ])
+      }
+    } else {
+      // Use fallback if no stored questions
+      setQuestions([
+        {
+          id: 1,
+          question: 'Which of the following is the powerhouse of the cell?',
+          options: ['Nucleus', 'Mitochondria', 'Ribosome', 'Endoplasmic Reticulum'],
+          correct: 'Mitochondria',
+        },
+      ])
+    }
+  }, [testId])
 
   // Timer effect
   useEffect(() => {
@@ -73,7 +72,7 @@ export default function TestPage() {
   }
 
   const handleNextQuestion = () => {
-    if (currentQuestion < mockQuestions.length - 1) {
+    if (currentQuestion < questions.length - 1) {
       setCurrentQuestion(currentQuestion + 1)
     }
   }
@@ -86,13 +85,34 @@ export default function TestPage() {
 
   const handleSubmitTest = () => {
     setSubmitted(true)
-    // Calculate score and redirect to results
+    
+    // Calculate score with correct answer format
     const correct = Object.entries(selectedAnswers).filter(
-      ([idx, answer]) => mockQuestions[parseInt(idx)].correct === answer
+      ([idx, answer]) => {
+        const q = questions[parseInt(idx)]
+        const correctAnswer = q.correctAnswer || q.correct
+        return correctAnswer === answer
+      }
     ).length
 
-    const score = Math.round((correct / mockQuestions.length) * 100)
-    router.push(`/practice/results/${testId}?score=${score}&correct=${correct}&total=${mockQuestions.length}`)
+    const score = Math.round((correct / questions.length) * 100)
+    
+    // Store test results in sessionStorage for results page
+    const testResults = {
+      score,
+      correct,
+      total: questions.length,
+      questions: questions.map((q, idx) => ({
+        question: q.question,
+        topic: q.topic || 'General',
+        userAnswer: selectedAnswers[idx] || null,
+        correctAnswer: q.correctAnswer || q.correct,
+        isCorrect: (q.correctAnswer || q.correct) === selectedAnswers[idx]
+      }))
+    }
+    sessionStorage.setItem(`results_${testId}`, JSON.stringify(testResults))
+    
+    router.push(`/practice/results/${testId}`)
   }
 
   const formatTime = (seconds: number) => {
@@ -101,7 +121,19 @@ export default function TestPage() {
     return `${mins}:${secs.toString().padStart(2, '0')}`
   }
 
-  const question = mockQuestions[currentQuestion]
+  // Show loading state while questions are being loaded
+  if (questions.length === 0) {
+    return (
+      <main className="min-h-screen bg-muted/20 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin text-4xl mb-4">⏳</div>
+          <p className="text-lg text-muted-foreground">Loading questions...</p>
+        </div>
+      </main>
+    )
+  }
+
+  const question = questions[currentQuestion]
   const isAnswered = selectedAnswers[currentQuestion] !== undefined
 
   return (
@@ -113,7 +145,7 @@ export default function TestPage() {
             <div className="flex items-center gap-2 text-sm font-medium">
               <span className="text-muted-foreground">Question</span>
               <span className="text-foreground">{currentQuestion + 1}</span>
-              <span className="text-muted-foreground">of {mockQuestions.length}</span>
+              <span className="text-muted-foreground">of {questions.length}</span>
             </div>
           </div>
 
@@ -136,34 +168,55 @@ export default function TestPage() {
 
           {/* Options */}
           <div className="space-y-3">
-            {question.options.map((option, idx) => (
-              <button
-                key={idx}
-                onClick={() => handleSelectAnswer(option)}
-                className={`w-full p-4 rounded-lg border-2 transition-all text-left font-medium ${
-                  selectedAnswers[currentQuestion] === option
-                    ? 'border-amber-500 bg-amber-500 text-black'
-                    : 'border-border hover:border-amber-500/50 hover:bg-amber-500/10'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                      selectedAnswers[currentQuestion] === option
-                        ? 'border-black bg-black'
-                        : 'border-muted-foreground'
-                    }`}
-                  >
-                    {selectedAnswers[currentQuestion] === option && (
-                      <div className="w-2 h-2 bg-amber-500 rounded-full" />
-                    )}
+            {question.options.map((option, idx) => {
+              const optionLetter = option.charAt(0) // Get "A", "B", "C", or "D"
+              const isSelected = selectedAnswers[currentQuestion] === optionLetter
+              const correctAnswer = question.correctAnswer || question.correct
+              const isCorrect = correctAnswer === optionLetter
+              const showFeedback = submitted || (isSelected && isCorrect)
+              
+              return (
+                <button
+                  key={idx}
+                  onClick={() => handleSelectAnswer(optionLetter)}
+                  disabled={submitted}
+                  className={`w-full p-4 rounded-lg border-2 transition-all text-left font-medium ${
+                    showFeedback && isCorrect
+                      ? 'border-green-500 bg-green-500 text-white'
+                      : showFeedback && isSelected && !isCorrect
+                      ? 'border-red-500 bg-red-500 text-white'
+                      : isSelected
+                      ? 'border-amber-500 bg-amber-500 text-black'
+                      : 'border-border hover:border-amber-500/50 hover:bg-amber-500/10'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                        showFeedback && isCorrect
+                          ? 'border-white bg-white'
+                          : showFeedback && isSelected && !isCorrect
+                          ? 'border-white bg-white'
+                          : isSelected
+                          ? 'border-black bg-black'
+                          : 'border-muted-foreground'
+                      }`}
+                    >
+                      {showFeedback && isCorrect && (
+                        <div className="w-2 h-2 bg-green-500 rounded-full" />
+                      )}
+                      {showFeedback && isSelected && !isCorrect && (
+                        <div className="w-2 h-2 bg-red-500 rounded-full" />
+                      )}
+                      {!showFeedback && isSelected && (
+                        <div className="w-2 h-2 bg-amber-500 rounded-full" />
+                      )}
+                    </div>
+                    <span>{option}</span>
                   </div>
-                  <span className={selectedAnswers[currentQuestion] === option ? 'text-black' : ''}>
-                    {option}
-                  </span>
-                </div>
-              </button>
-            ))}
+                </button>
+              )
+            })}
           </div>
         </Card>
 
@@ -179,7 +232,7 @@ export default function TestPage() {
             Previous
           </Button>
 
-          {currentQuestion < mockQuestions.length - 1 ? (
+          {currentQuestion < questions.length - 1 ? (
             <Button
               onClick={handleNextQuestion}
               disabled={!isAnswered}
@@ -202,12 +255,12 @@ export default function TestPage() {
         {/* Question Progress */}
         <div className="mt-8 pt-8 border-t">
           <p className="text-sm text-muted-foreground mb-4">
-            Questions answered: {Object.keys(selectedAnswers).length} of {mockQuestions.length}
+            Questions answered: {Object.keys(selectedAnswers).length} of {questions.length}
           </p>
           <div className="h-2 bg-muted rounded-full overflow-hidden">
             <div
               className="h-full bg-amber-500 transition-all"
-              style={{ width: `${((Object.keys(selectedAnswers).length) / mockQuestions.length) * 100}%` }}
+              style={{ width: `${((Object.keys(selectedAnswers).length) / questions.length) * 100}%` }}
             />
           </div>
         </div>

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { generateQuestions } from '@/lib/ai/question-generator'
 import { getSession } from '@/lib/supabase/server'
 import { QuestionGenerationParams } from '@/lib/ai/prompts'
+import { getShuffledQuestions } from '@/lib/ai/mock-questions'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -12,23 +13,17 @@ export const dynamic = 'force-dynamic'
  */
 export async function POST(request: NextRequest) {
   try {
-    // Check authentication
-    const session = await getSession()
-    if (!session) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      )
-    }
-
     // Parse request body
     const body = await request.json()
-    const { subject, level, examBoard, topic, difficulty, count } = body
+    const { subject, level, examType, difficulty, count } = body
+
+    console.log('Question generation request:', { subject, level, examType, difficulty, count })
 
     // Validate required fields
-    if (!subject || !level || !examBoard || !difficulty || !count) {
+    if (!subject || !level || !difficulty || !count) {
+      console.error('Missing required fields:', { subject, level, difficulty, count })
       return NextResponse.json(
-        { error: 'Missing required fields' },
+        { error: 'Missing required fields: subject, level, difficulty, count' },
         { status: 400 }
       )
     }
@@ -41,41 +36,52 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // TODO: Check user subscription and rate limits
-    // For now, free users limited to 10 questions
-    const maxQuestions = 10 // This should come from user's subscription
-    if (count > maxQuestions) {
-      return NextResponse.json(
-        { 
-          error: `Free users are limited to ${maxQuestions} questions. Upgrade to generate more.`,
-          upgradeRequired: true 
-        },
-        { status: 403 }
-      )
+    try {
+      // Generate questions
+      const params: QuestionGenerationParams = {
+        subject,
+        level,
+        examBoard: level,
+        topic: examType || 'General',
+        difficulty,
+        count,
+      }
+
+      console.log('Calling generateQuestions with params:', params)
+      const result = await generateQuestions(params)
+      console.log('Questions generated successfully:', result.questions.length)
+
+      // Generate a test ID
+      const testId = Math.random().toString(36).substr(2, 9)
+
+      return NextResponse.json({
+        success: true,
+        testId,
+        questions: result.questions,
+        cached: result.cached,
+        tokensUsed: result.tokensUsed,
+      })
+    } catch (aiError: any) {
+      console.error('AI generation failed, using fallback questions:', aiError.message)
+      
+      // Fallback to shuffled mock questions if AI fails
+      const mockQuestions = getShuffledQuestions(subject, count)
+      const testId = Math.random().toString(36).substr(2, 9)
+      
+      return NextResponse.json({
+        success: true,
+        testId,
+        questions: mockQuestions,
+        cached: false,
+        fallback: true,
+        tokensUsed: { input: 0, output: 0 },
+      })
     }
-
-    // Generate questions
-    const params: QuestionGenerationParams = {
-      subject,
-      level,
-      examBoard,
-      topic,
-      difficulty,
-      count,
-    }
-
-    const result = await generateQuestions(params)
-
-    return NextResponse.json({
-      success: true,
-      questions: result.questions,
-      cached: result.cached,
-      tokensUsed: result.tokensUsed,
-    })
-  } catch (error) {
+  } catch (error: any) {
     console.error('Question generation API error:', error)
+    console.error('Error details:', error.message, error.stack)
     return NextResponse.json(
-      { error: 'Failed to generate questions' },
+      { error: `Failed to generate questions: ${error.message || 'Unknown error'}` },
       { status: 500 }
     )
   }
