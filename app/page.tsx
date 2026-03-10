@@ -241,8 +241,150 @@ export default function HomePage() {
         </motion.div>
       </section>
 
+      {/* Pricing Section */}
+      <section id="pricing" className="relative px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
+        <motion.div
+          className="max-w-7xl mx-auto"
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+        >
+          {/* Section Header */}
+          <motion.div variants={itemVariants} className="text-center mb-16 sm:mb-20">
+            <h2 className="text-4xl sm:text-5xl font-bold text-foreground mb-4">
+              Simple, transparent <span className="text-accent">pricing</span>
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Choose the plan that works best for you
+            </p>
+          </motion.div>
+
+          {/* Pricing Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+            {[
+              {
+                name: 'Free',
+                price: '₦0',
+                period: 'forever',
+                description: 'Perfect for getting started',
+                features: [
+                  '10 practice tests per month',
+                  'Basic AI explanations',
+                  'Progress tracking',
+                  'Community access',
+                ],
+                cta: 'Start Free',
+                href: '/auth/signup',
+                popular: false,
+              },
+              {
+                name: 'Premium',
+                price: '₦2,500',
+                period: 'per month',
+                description: 'Best for serious students',
+                features: [
+                  'Unlimited practice tests',
+                  'Advanced AI tutor',
+                  'Detailed analytics',
+                  'Study Arena access',
+                  'Priority support',
+                  'Offline mode',
+                ],
+                cta: 'Get Premium',
+                href: '/auth/signup',
+                popular: true,
+              },
+              {
+                name: 'Family',
+                price: '₦5,000',
+                period: 'per month',
+                description: 'For families with multiple students',
+                features: [
+                  'Up to 5 student accounts',
+                  'All Premium features',
+                  'Parent dashboard',
+                  'Performance reports',
+                  'Dedicated support',
+                ],
+                cta: 'Get Family Plan',
+                href: '/auth/signup',
+                popular: false,
+              },
+            ].map((plan, i) => (
+              <motion.div
+                key={plan.name}
+                variants={itemVariants}
+                custom={i}
+                whileHover={{ y: -8, scale: 1.02 }}
+                className={`relative p-8 rounded-xl border-2 transition-all duration-300 shadow-lg ${
+                  plan.popular
+                    ? 'bg-amber-500 text-black border-amber-500 shadow-2xl'
+                    : 'bg-card text-foreground border-border hover:border-amber-500/50'
+                }`}
+              >
+                {plan.popular && (
+                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 bg-black text-white text-sm font-semibold rounded-full">
+                    Most Popular
+                  </div>
+                )}
+
+                <div className="mb-6">
+                  <h3 className={`text-2xl font-bold mb-2 ${plan.popular ? 'text-black' : 'text-foreground'}`}>
+                    {plan.name}
+                  </h3>
+                  <p className={`text-sm ${plan.popular ? 'text-black/80' : 'text-muted-foreground'}`}>
+                    {plan.description}
+                  </p>
+                </div>
+
+                <div className="mb-6">
+                  <div className="flex items-baseline gap-2">
+                    <span className={`text-4xl font-bold ${plan.popular ? 'text-black' : 'text-foreground'}`}>
+                      {plan.price}
+                    </span>
+                    <span className={`text-sm ${plan.popular ? 'text-black/70' : 'text-muted-foreground'}`}>
+                      {plan.period}
+                    </span>
+                  </div>
+                </div>
+
+                <ul className="space-y-3 mb-8">
+                  {plan.features.map((feature) => (
+                    <li key={feature} className="flex items-start gap-3">
+                      <svg
+                        className={`w-5 h-5 mt-0.5 flex-shrink-0 ${plan.popular ? 'text-black' : 'text-amber-500'}`}
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
+                      <span className={`text-sm ${plan.popular ? 'text-black/90' : 'text-muted-foreground'}`}>
+                        {feature}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+
+                <Button
+                  asChild
+                  className={`w-full ${
+                    plan.popular
+                      ? 'bg-black hover:bg-black/90 text-white'
+                      : 'bg-amber-500 hover:bg-amber-600 text-black'
+                  }`}
+                >
+                  <Link href={plan.href}>{plan.cta}</Link>
+                </Button>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+      </section>
+
       {/* CTA Section */}
-      <section className="relative px-4 sm:px-6 lg:px-8 py-20 sm:py-28 overflow-hidden">
+      <section className="relative px-4 sm:px-6 lg:px-8 py-20 sm:py-28 overflow-hidden bg-card/50 border-t border-border/50">
         {/* Background Elements */}
         <div className="absolute inset-0 -z-10">
           <div className="absolute top-0 left-0 w-96 h-96 bg-accent/5 rounded-full blur-3xl" />
