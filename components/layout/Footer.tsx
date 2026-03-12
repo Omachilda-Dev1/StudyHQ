@@ -22,33 +22,33 @@ export function Footer() {
     {
       category: 'Product',
       links: [
-        { name: 'Features', href: '#features' },
-        { name: 'Pricing', href: '#pricing' },
-        { name: 'Security', href: '#' },
+        { name: 'Features', href: '/#features' },
+        { name: 'Pricing', href: '/#pricing' },
+        { name: 'Practice', href: '/practice/setup' },
       ],
     },
     {
       category: 'Learn',
       links: [
-        { name: 'Blog', href: '#' },
-        { name: 'Documentation', href: '#' },
-        { name: 'Guides', href: '#' },
+        { name: 'AI Tutor', href: '/tutor' },
+        { name: 'Study Arena', href: '/arena' },
+        { name: 'Dashboard', href: '/dashboard' },
       ],
     },
     {
       category: 'Company',
       links: [
-        { name: 'About', href: '#' },
-        { name: 'Contact', href: '#' },
-        { name: 'Careers', href: '#' },
+        { name: 'About', href: '/about' },
+        { name: 'Contact', href: '/contact' },
+        { name: 'Careers', href: '/contact' },
       ],
     },
     {
       category: 'Legal',
       links: [
-        { name: 'Privacy', href: '#' },
-        { name: 'Terms', href: '#' },
-        { name: 'Cookies', href: '#' },
+        { name: 'Privacy', href: '/privacy' },
+        { name: 'Terms', href: '/terms' },
+        { name: 'Contact', href: '/contact' },
       ],
     },
   ]
@@ -118,9 +118,9 @@ export function Footer() {
 
           <motion.div variants={itemVariants} className="flex items-center gap-4">
             {[
-              { icon: Mail, href: '#', label: 'Email' },
-              { icon: Twitter, href: '#', label: 'Twitter' },
-              { icon: Linkedin, href: '#', label: 'LinkedIn' },
+              { icon: Mail, href: '/contact', label: 'Email' },
+              { icon: Twitter, href: 'https://twitter.com/studyhq', label: 'Twitter' },
+              { icon: Linkedin, href: 'https://linkedin.com/company/studyhq', label: 'LinkedIn' },
             ].map((social) => {
               const Icon = social.icon
               return (
