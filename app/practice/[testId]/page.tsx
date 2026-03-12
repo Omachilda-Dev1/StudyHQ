@@ -13,6 +13,7 @@ export default function TestPage() {
 
   const [currentQuestion, setCurrentQuestion] = useState(0)
   const [selectedAnswers, setSelectedAnswers] = useState<{ [key: number]: string }>({})
+  const [confirmedAnswers, setConfirmedAnswers] = useState<{ [key: number]: boolean }>({}) // Track confirmed questions
   const [timeRemaining, setTimeRemaining] = useState(300) // 5 minutes
   const [submitted, setSubmitted] = useState(false)
   const [questions, setQuestions] = useState<any[]>([])
@@ -186,8 +187,8 @@ export default function TestPage() {
                       : showFeedback && isSelected && !isCorrect
                       ? 'border-red-500 bg-red-500 text-white'
                       : isSelected
-                      ? 'border-amber-500 bg-amber-500 text-black'
-                      : 'border-border hover:border-amber-500/50 hover:bg-amber-500/10'
+                      ? 'border-accent bg-accent text-accent-foreground'
+                      : 'border-border hover:border-accent/50 hover:bg-accent/10'
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -209,7 +210,7 @@ export default function TestPage() {
                         <div className="w-2 h-2 bg-red-500 rounded-full" />
                       )}
                       {!showFeedback && isSelected && (
-                        <div className="w-2 h-2 bg-amber-500 rounded-full" />
+                        <div className="w-2 h-2 bg-accent rounded-full" />
                       )}
                     </div>
                     <span>{option}</span>
@@ -236,7 +237,7 @@ export default function TestPage() {
             <Button
               onClick={handleNextQuestion}
               disabled={!isAnswered}
-              className="flex-1 sm:flex-initial sm:ml-auto bg-amber-500 hover:bg-amber-600 text-black"
+              className="flex-1 sm:flex-initial sm:ml-auto bg-accent hover:bg-accent/90 text-accent-foreground"
             >
               Next
               <ChevronRight className="w-4 h-4 ml-2" />
@@ -245,7 +246,7 @@ export default function TestPage() {
             <Button
               onClick={handleSubmitTest}
               disabled={!isAnswered}
-              className="flex-1 sm:flex-initial sm:ml-auto bg-amber-500 hover:bg-amber-600 text-black"
+              className="flex-1 sm:flex-initial sm:ml-auto bg-accent hover:bg-accent/90 text-accent-foreground"
             >
               Submit Test
             </Button>
@@ -259,7 +260,7 @@ export default function TestPage() {
           </p>
           <div className="h-2 bg-muted rounded-full overflow-hidden">
             <div
-              className="h-full bg-amber-500 transition-all"
+              className="h-full bg-accent transition-all"
               style={{ width: `${((Object.keys(selectedAnswers).length) / questions.length) * 100}%` }}
             />
           </div>

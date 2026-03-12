@@ -20,6 +20,17 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // Check if API keys are configured
+    const groqKey = process.env.GROQ_API_KEY
+    const geminiKey = process.env.GOOGLE_API_KEY
+    
+    if (!groqKey && !geminiKey) {
+      return NextResponse.json(
+        { error: 'AI service is not configured. Please contact support.' },
+        { status: 503 }
+      )
+    }
+
     // Get AI response
     const response = await sendClaudeMessage(
       [{ role: 'user', content: question }],
@@ -38,8 +49,9 @@ Be encouraging and supportive in your tone.`,
     })
   } catch (error) {
     console.error('Chat API error:', error)
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error'
     return NextResponse.json(
-      { error: 'Failed to get AI response. Please try again.' },
+      { error: `Failed to get AI response: ${errorMessage}` },
       { status: 500 }
     )
   }

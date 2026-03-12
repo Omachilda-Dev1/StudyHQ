@@ -55,11 +55,11 @@ export default function ResultsPage() {
   }))
 
   const getPerformanceLevel = (score: number) => {
-    if (score >= 90) return { level: 'Outstanding', color: 'text-amber-500', bg: 'bg-amber-500', icon: 'text-black' }
-    if (score >= 80) return { level: 'Excellent', color: 'text-amber-500', bg: 'bg-amber-500', icon: 'text-black' }
-    if (score >= 70) return { level: 'Good', color: 'text-amber-500', bg: 'bg-amber-500', icon: 'text-black' }
-    if (score >= 60) return { level: 'Fair', color: 'text-amber-600', bg: 'bg-amber-600', icon: 'text-black' }
-    return { level: 'Needs Improvement', color: 'text-amber-700', bg: 'bg-amber-700', icon: 'text-black' }
+    if (score >= 90) return { level: 'Outstanding', color: 'text-accent', bg: 'bg-accent', icon: 'text-accent-foreground' }
+    if (score >= 80) return { level: 'Excellent', color: 'text-accent', bg: 'bg-accent', icon: 'text-accent-foreground' }
+    if (score >= 70) return { level: 'Good', color: 'text-accent', bg: 'bg-accent', icon: 'text-accent-foreground' }
+    if (score >= 60) return { level: 'Fair', color: 'text-accent', bg: 'bg-accent', icon: 'text-accent-foreground' }
+    return { level: 'Needs Improvement', color: 'text-accent', bg: 'bg-accent', icon: 'text-accent-foreground' }
   }
 
   const performance = getPerformanceLevel(score)
@@ -71,35 +71,35 @@ export default function ResultsPage() {
       <div className="flex-1 px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         <div className="max-w-4xl mx-auto space-y-8">
           {/* Score Summary */}
-          <Card className={`p-8 sm:p-12 text-center ${performance.bg} border-2 border-amber-500`}>
+          <Card className="item-card p-8 sm:p-12 text-center border-2">
             <div className="mb-6 flex justify-center">
-              <CheckCircle2 className={`w-16 h-16 sm:w-20 sm:h-20 ${performance.icon}`} />
+              <CheckCircle2 className="w-16 h-16 sm:w-20 sm:h-20" />
             </div>
 
-            <h1 className="text-4xl sm:text-6xl font-bold mb-2 text-black">{score}%</h1>
-            <p className={`text-2xl font-semibold mb-4 text-black`}>
+            <h1 className="text-4xl sm:text-6xl font-bold mb-2">{score}%</h1>
+            <p className="text-2xl font-semibold mb-4">
               {performance.level}
             </p>
 
             <div className="flex justify-center gap-8 mb-6 text-center">
               <div>
-                <div className="text-2xl sm:text-3xl font-bold text-black">{correct}</div>
-                <p className="text-sm text-black/70">Correct Answers</p>
+                <div className="text-2xl sm:text-3xl font-bold">{correct}</div>
+                <p className="text-sm opacity-70">Correct Answers</p>
               </div>
-              <div className="h-12 border-r border-black/20"></div>
+              <div className="h-12 border-r opacity-20"></div>
               <div>
-                <div className="text-2xl sm:text-3xl font-bold text-black">{total - correct}</div>
-                <p className="text-sm text-black/70">Incorrect</p>
+                <div className="text-2xl sm:text-3xl font-bold">{total - correct}</div>
+                <p className="text-sm opacity-70">Incorrect</p>
               </div>
             </div>
 
-            <p className="text-black/80 mb-6">
+            <p className="opacity-80 mb-6">
               You answered {correct} out of {total} questions correctly
             </p>
 
-            <div className="w-full bg-black/20 rounded-full h-3 overflow-hidden">
+            <div className="w-full bg-[#130000]/20 dark:bg-white/20 rounded-full h-3 overflow-hidden">
               <div
-                className="h-full bg-black transition-all"
+                className="h-full bg-[#130000] dark:bg-white transition-all"
                 style={{ width: `${score}%` }}
               />
             </div>
@@ -107,42 +107,42 @@ export default function ResultsPage() {
 
           {/* Insights Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
-            <Card className="p-6 bg-amber-500 border-amber-500">
+            <Card className="item-card p-6 border">
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 bg-black/20 rounded-lg flex items-center justify-center">
-                  <TrendingUp className="w-5 h-5 text-black" />
+                <div className="item-card-icon w-10 h-10 rounded-lg flex items-center justify-center">
+                  <TrendingUp className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-semibold mb-1 text-black">Trending Up</h3>
-                  <p className="text-sm text-black/80">
+                  <h3 className="font-semibold mb-1">Trending Up</h3>
+                  <p className="text-sm opacity-80">
                     Your performance is improving with each test
                   </p>
                 </div>
               </div>
             </Card>
 
-            <Card className="p-6 bg-amber-500 border-amber-500">
+            <Card className="item-card p-6 border">
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 bg-black/20 rounded-lg flex items-center justify-center">
-                  <Target className="w-5 h-5 text-black" />
+                <div className="item-card-icon w-10 h-10 rounded-lg flex items-center justify-center">
+                  <Target className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-semibold mb-1 text-black">Focus Areas</h3>
-                  <p className="text-sm text-black/80">
+                  <h3 className="font-semibold mb-1">Focus Areas</h3>
+                  <p className="text-sm opacity-80">
                     You struggled with 3 topics - practice these more
                   </p>
                 </div>
               </div>
             </Card>
 
-            <Card className="p-6 bg-amber-500 border-amber-500">
+            <Card className="item-card p-6 border">
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 bg-black/20 rounded-lg flex items-center justify-center">
-                  <Award className="w-5 h-5 text-black" />
+                <div className="item-card-icon w-10 h-10 rounded-lg flex items-center justify-center">
+                  <Award className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-semibold mb-1 text-black">Strengths</h3>
-                  <p className="text-sm text-black/80">
+                  <h3 className="font-semibold mb-1">Strengths</h3>
+                  <p className="text-sm opacity-80">
                     You excelled in Biology and Physics topics
                   </p>
                 </div>
@@ -159,11 +159,11 @@ export default function ResultsPage() {
                 <div key={item.topic}>
                   <div className="flex justify-between mb-2">
                     <span className="font-medium">{item.topic}</span>
-                    <span className="font-bold text-amber-500">{item.accuracy}%</span>
+                    <span className="font-bold text-accent">{item.accuracy}%</span>
                   </div>
                   <div className="h-3 bg-muted rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-amber-500 transition-all"
+                      className="h-full bg-accent transition-all"
                       style={{ width: `${item.accuracy}%` }}
                     />
                   </div>
@@ -184,13 +184,13 @@ export default function ResultsPage() {
               ].map((topic, idx) => (
                 <div
                   key={idx}
-                  className="p-4 rounded-lg border border-border hover:border-amber-500 hover:bg-amber-500/10 transition-colors flex items-center justify-between"
+                  className="p-4 rounded-lg border border-border hover:border-accent hover:bg-accent/10 transition-colors flex items-center justify-between"
                 >
                   <div>
                     <p className="font-medium">{topic.name}</p>
                     <p className="text-xs text-muted-foreground">{topic.strength}</p>
                   </div>
-                  <Button variant="outline" size="sm" className="border-amber-500 text-amber-500 hover:bg-amber-500 hover:text-black" asChild>
+                  <Button variant="outline" size="sm" className="border-accent text-accent hover:bg-accent hover:text-accent-foreground" asChild>
                     <Link href="/practice/setup">Practice</Link>
                   </Button>
                 </div>
@@ -200,10 +200,10 @@ export default function ResultsPage() {
 
           {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row gap-3 pt-4">
-            <Button size="lg" asChild className="flex-1 bg-amber-500 hover:bg-amber-600 text-black">
+            <Button size="lg" asChild className="flex-1 bg-accent hover:bg-accent/90 text-accent-foreground">
               <Link href="/practice/setup">Try Another Test</Link>
             </Button>
-            <Button size="lg" variant="outline" asChild className="flex-1 border-amber-500 text-amber-500 hover:bg-amber-500 hover:text-black">
+            <Button size="lg" variant="outline" asChild className="flex-1 border-accent text-accent hover:bg-accent hover:text-accent-foreground">
               <Link href="/dashboard">Back to Dashboard</Link>
             </Button>
           </div>

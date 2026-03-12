@@ -35,8 +35,8 @@ export default function HomePage() {
       <section className="relative px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 overflow-hidden">
         {/* Background Elements */}
         <div className="absolute inset-0 -z-10">
-          <div className="absolute top-20 right-10 w-72 h-72 bg-amber-500/10 rounded-full blur-3xl" />
-          <div className="absolute bottom-20 left-10 w-72 h-72 bg-amber-500/10 rounded-full blur-3xl" />
+          <div className="absolute top-20 right-10 w-72 h-72 bg-accent/10 rounded-full blur-3xl" />
+          <div className="absolute bottom-20 left-10 w-72 h-72 bg-accent/10 rounded-full blur-3xl" />
         </div>
 
         <motion.div
@@ -49,9 +49,9 @@ export default function HomePage() {
           <div className="max-w-4xl mx-auto text-center space-y-6">
             {/* Badge */}
             <motion.div variants={itemVariants}>
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500/10 border border-amber-500/30">
-                <Zap className="w-4 h-4 text-amber-500" />
-                <span className="text-sm font-medium text-amber-500">AI-Powered Learning Platform</span>
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 border border-accent/30">
+                <Zap className="w-4 h-4 text-accent" />
+                <span className="text-sm font-medium text-accent">AI-Powered Learning Platform</span>
               </div>
             </motion.div>
 
@@ -59,7 +59,7 @@ export default function HomePage() {
             <motion.div variants={itemVariants} className="space-y-3">
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-balance leading-tight">
                 <span className="text-foreground">Master your exams with</span>{' '}
-                <span className="text-amber-500">intelligent practice</span>
+                <span className="text-accent">intelligent practice</span>
               </h1>
               <p className="text-base sm:text-lg text-muted-foreground text-balance max-w-3xl mx-auto leading-relaxed">
                 StudyHQ combines AI-powered tutoring, competitive learning, and detailed analytics to help Nigerian students excel in their exams.
@@ -68,7 +68,7 @@ export default function HomePage() {
 
             {/* CTA Buttons */}
             <motion.div variants={itemVariants} className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
-              <Button size="lg" asChild className="bg-amber-500 hover:bg-amber-600 text-black px-8 h-12 text-base font-semibold">
+              <Button size="lg" asChild className="bg-accent hover:bg-accent/90 text-accent-foreground px-8 h-12 text-base font-semibold">
                 <Link href="/auth/signup" className="flex items-center gap-2">
                   Start Free Practice
                   <ArrowRight className="w-4 h-4" />
@@ -92,12 +92,12 @@ export default function HomePage() {
                     key={stat.label}
                     variants={statVariants}
                     custom={i}
-                    className="p-4 sm:p-6 rounded-lg bg-amber-500 text-black border-2 border-amber-500 shadow-lg"
+                    className="item-card p-4 sm:p-6 rounded-lg border-2 shadow-lg"
                     whileHover={{ scale: 1.05, y: -5 }}
                   >
-                    <Icon className="w-5 h-5 text-black mb-2 mx-auto" />
-                    <div className="text-2xl sm:text-3xl font-bold text-black">{stat.value}</div>
-                    <p className="text-xs sm:text-sm text-black/80 mt-1">{stat.label}</p>
+                    <Icon className="w-5 h-5 mb-2 mx-auto" />
+                    <div className="text-2xl sm:text-3xl font-bold">{stat.value}</div>
+                    <p className="text-xs sm:text-sm opacity-80 mt-1">{stat.label}</p>
                   </motion.div>
                 )
               })}
@@ -159,14 +159,14 @@ export default function HomePage() {
                   custom={i}
                   whileHover={{ y: -8, scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  className="group p-6 sm:p-8 rounded-xl bg-amber-500 text-black border-2 border-amber-500 hover:border-amber-600 transition-all duration-300 shadow-lg hover:shadow-2xl cursor-pointer"
+                  className="item-card group p-6 sm:p-8 rounded-xl border-2 hover:opacity-90 transition-all duration-300 shadow-lg hover:shadow-2xl cursor-pointer"
                 >
-                  <div className="w-12 h-12 rounded-lg bg-black/10 text-black mb-4 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                  <div className="item-card-icon w-12 h-12 rounded-lg mb-4 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
                     {feature.icon}
                   </div>
-                  <h3 className="text-xl font-semibold text-black mb-2">{feature.title}</h3>
-                  <p className="text-black/80 leading-relaxed">{feature.description}</p>
-                  <div className="mt-4 flex items-center text-black font-semibold group-hover:translate-x-2 transition-transform">
+                  <h3 className="text-xl font-semibold mb-2">{feature.title}</h3>
+                  <p className="opacity-80 leading-relaxed">{feature.description}</p>
+                  <div className="mt-4 flex items-center font-semibold group-hover:translate-x-2 transition-transform">
                     Learn more <ArrowRight className="w-4 h-4 ml-2" />
                   </div>
                 </motion.div>
@@ -225,15 +225,15 @@ export default function HomePage() {
                   <div className="hidden md:block absolute top-6 left-[60%] right-0 h-0.5 bg-gradient-to-r from-accent/50 to-transparent" />
                 )}
 
-                <div className="relative z-10 p-6 rounded-xl bg-amber-500 text-black border-2 border-amber-500 shadow-lg">
+                <div className="item-card relative z-10 p-6 rounded-xl border-2 shadow-lg">
                   <motion.div
-                    className="w-14 h-14 rounded-full bg-white text-black font-bold text-xl flex items-center justify-center mb-6 shadow-lg border-2 border-white"
+                    className="w-14 h-14 rounded-full bg-[#130000] dark:bg-white text-white dark:text-[#130000] font-bold text-xl flex items-center justify-center mb-6 shadow-lg border-2"
                     whileHover={{ scale: 1.1 }}
                   >
                     {item.step}
                   </motion.div>
-                  <h3 className="text-xl font-semibold text-black mb-3">{item.title}</h3>
-                  <p className="text-black/80 leading-relaxed">{item.description}</p>
+                  <h3 className="text-xl font-semibold mb-3">{item.title}</h3>
+                  <p className="opacity-80 leading-relaxed">{item.description}</p>
                 </div>
               </motion.div>
             ))}
@@ -265,27 +265,27 @@ export default function HomePage() {
             <motion.div
               variants={itemVariants}
               whileHover={{ y: -8, scale: 1.02 }}
-              className="relative p-10 rounded-xl border-2 bg-amber-500 text-black border-amber-500 shadow-2xl"
+              className="item-card relative p-10 rounded-xl border-2 shadow-2xl"
             >
-              <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 bg-black text-white text-sm font-semibold rounded-full">
+              <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 bg-[#130000] dark:bg-white text-white dark:text-[#130000] text-sm font-semibold rounded-full">
                 Limited Time Offer
               </div>
 
               <div className="text-center mb-8">
-                <h3 className="text-3xl font-bold mb-2 text-black">
+                <h3 className="text-3xl font-bold mb-2">
                   Free for Everyone
                 </h3>
-                <p className="text-sm text-black/80">
+                <p className="text-sm opacity-80">
                   Get full access to all features at no cost
                 </p>
               </div>
 
               <div className="text-center mb-8">
                 <div className="flex items-baseline justify-center gap-2">
-                  <span className="text-6xl font-bold text-black">₦0</span>
-                  <span className="text-lg text-black/70">forever</span>
+                  <span className="text-6xl font-bold">₦0</span>
+                  <span className="text-lg opacity-70">forever</span>
                 </div>
-                <p className="text-sm text-black/70 mt-2">No credit card required</p>
+                <p className="text-sm opacity-70 mt-2">No credit card required</p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
@@ -301,14 +301,14 @@ export default function HomePage() {
                 ].map((feature) => (
                   <div key={feature} className="flex items-start gap-3">
                     <svg
-                      className="w-5 h-5 mt-0.5 flex-shrink-0 text-black"
+                      className="w-5 h-5 mt-0.5 flex-shrink-0"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
                     >
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
-                    <span className="text-sm text-black/90">{feature}</span>
+                    <span className="text-sm opacity-90">{feature}</span>
                   </div>
                 ))}
               </div>
@@ -316,12 +316,12 @@ export default function HomePage() {
               <Button
                 asChild
                 size="lg"
-                className="w-full bg-black hover:bg-black/90 text-white text-lg h-14"
+                className="w-full bg-[#130000] dark:bg-white hover:opacity-90 text-white dark:text-[#130000] text-lg h-14"
               >
                 <Link href="/auth/signup">Start Learning Free</Link>
               </Button>
 
-              <p className="text-center text-xs text-black/70 mt-4">
+              <p className="text-center text-xs opacity-70 mt-4">
                 Join thousands of Nigerian students preparing for their exams
               </p>
             </motion.div>
@@ -391,3 +391,4 @@ export default function HomePage() {
     </main>
   )
 }
+

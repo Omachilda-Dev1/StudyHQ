@@ -189,7 +189,7 @@ export default function DashboardPage() {
       title: 'Study Arena',
       description: 'Compete with peers in real-time',
       href: '/arena',
-      color: 'from-amber-400 to-amber-600',
+      color: 'from-accent/80 to-accent',
     },
     {
       icon: Target,
@@ -230,9 +230,9 @@ export default function DashboardPage() {
 
           {/* AI Chat Box */}
           <motion.div variants={itemVariants}>
-            <Card className="p-6 bg-gradient-to-br from-amber-500/10 to-amber-500/5 border-amber-500/30">
+            <Card className="p-6 bg-gradient-to-br from-accent/10 to-accent/5 border-accent/30">
               <div className="flex items-center gap-2 mb-4">
-                <Sparkles className="w-5 h-5 text-amber-500" />
+                <Sparkles className="w-5 h-5 text-accent" />
                 <h2 className="text-xl font-bold text-foreground">Ask AI Anything</h2>
               </div>
               
@@ -242,15 +242,15 @@ export default function DashboardPage() {
                     type="text"
                     value={aiQuestion}
                     onChange={(e) => setAiQuestion(e.target.value)}
-                    onKeyPress={(e) => e.key === 'Enter' && handleAskAI()}
+                    onKeyDown={(e) => e.key === 'Enter' && handleAskAI()}
                     placeholder="Ask me anything about your studies..."
-                    className="flex-1 px-4 py-3 rounded-lg bg-background border border-border focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 transition-all"
+                    className="flex-1 px-4 py-3 rounded-lg bg-background border border-border focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-all"
                     disabled={aiLoading}
                   />
                   <Button
                     onClick={handleAskAI}
                     disabled={aiLoading || !aiQuestion.trim()}
-                    className="bg-amber-500 hover:bg-amber-600 text-black px-6"
+                    className="bg-accent hover:bg-accent/90 text-accent-foreground px-6"
                   >
                     {aiLoading ? (
                       <span className="animate-spin">⏳</span>
@@ -284,14 +284,14 @@ export default function DashboardPage() {
                     <motion.div
                       whileHover={{ y: -4, scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
-                      className="p-5 rounded-xl bg-amber-500 text-black border-2 border-amber-500 hover:border-amber-600 transition-all duration-300 shadow-lg hover:shadow-xl cursor-pointer group h-full"
+                      className="item-card p-5 rounded-xl border-2 hover:opacity-90 transition-all duration-300 shadow-lg hover:shadow-xl cursor-pointer group h-full"
                     >
-                      <div className={`w-10 h-10 rounded-lg bg-black/10 text-black mb-3 flex items-center justify-center group-hover:scale-110 transition-transform`}>
+                      <div className="item-card-icon w-10 h-10 rounded-lg mb-3 flex items-center justify-center group-hover:scale-110 transition-transform">
                         <Icon className="w-5 h-5" />
                       </div>
-                      <h3 className="font-semibold text-black mb-1 text-sm">{feature.title}</h3>
-                      <p className="text-xs text-black/80 leading-relaxed">{feature.description}</p>
-                      <div className="mt-3 flex items-center text-black text-xs font-semibold group-hover:translate-x-1 transition-transform">
+                      <h3 className="font-semibold mb-1 text-sm">{feature.title}</h3>
+                      <p className="text-xs opacity-80 leading-relaxed">{feature.description}</p>
+                      <div className="mt-3 flex items-center text-xs font-semibold group-hover:translate-x-1 transition-transform">
                         Open <ChevronRight className="w-3 h-3 ml-1" />
                       </div>
                     </motion.div>
@@ -378,7 +378,7 @@ export default function DashboardPage() {
                   <p className="text-sm text-muted-foreground mb-4">
                     Start your first practice test to see personalized recommendations
                   </p>
-                  <Button asChild className="bg-amber-500 hover:bg-amber-600 text-black">
+                  <Button asChild className="bg-accent hover:bg-accent/90 text-accent-foreground">
                     <Link href="/practice/setup">Start Practice Test</Link>
                   </Button>
                 </motion.div>
@@ -473,3 +473,4 @@ export default function DashboardPage() {
     </main>
   )
 }
+

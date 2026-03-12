@@ -3,47 +3,47 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 0 0% 7%; /* #200000 equivalent */
-    --card: 38 92% 50%;
+    --foreground: 0 0% 7%;
+    --card: 0 0% 100%; /* White cards in light mode */
     --card-foreground: 0 0% 7%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 7%;
-    --primary: 0 0% 7%;
+    --primary: 0 100% 4%; /* #130000 - dark red for light mode */
     --primary-foreground: 0 0% 100%;
     --secondary: 0 0% 96%;
     --secondary-foreground: 0 0% 7%;
     --muted: 0 0% 96%;
     --muted-foreground: 0 0% 45%;
-    --accent: 38 92% 50%;
-    --accent-foreground: 0 0% 7%;
+    --accent: 0 100% 4%; /* #130000 - dark red accent for light mode */
+    --accent-foreground: 0 0% 100%; /* White text on dark red */
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
     --border: 0 0% 90%;
     --input: 0 0% 90%;
-    --ring: 38 92% 50%;
+    --ring: 0 100% 4%;
     --radius: 0.625rem;
   }
 
   .dark {
-    --background: 0 0% 7%; /* #200000 - very dark */
+    --background: 0 0% 7%;
     --foreground: 0 0% 100%;
-    --card: 38 92% 50%;
-    --card-foreground: 0 0% 7%;
+    --card: 0 0% 100%; /* White cards in dark mode */
+    --card-foreground: 0 0% 7%; /* Dark text on white cards */
     --popover: 0 0% 10%;
     --popover-foreground: 0 0% 100%;
-    --primary: 38 92% 50%;
-    --primary-foreground: 0 0% 7%;
+    --primary: 0 0% 100%; /* White primary in dark mode */
+    --primary-foreground: 0 0% 7%; /* Dark text on white */
     --secondary: 0 0% 12%;
     --secondary-foreground: 0 0% 100%;
     --muted: 0 0% 15%;
     --muted-foreground: 0 0% 65%;
-    --accent: 38 92% 50%;
-    --accent-foreground: 0 0% 7%;
+    --accent: 0 0% 100%; /* White accent in dark mode */
+    --accent-foreground: 0 0% 7%; /* Dark text on white */
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 7%;
     --border: 0 0% 15%;
     --input: 0 0% 15%;
-    --ring: 38 92% 50%;
+    --ring: 0 0% 100%;
   }
 
   * {
@@ -81,21 +81,66 @@
     @apply transform scale-95 shadow-sm;
   }
 
-  /* Amber button specific effects */
-  .bg-amber-500:hover {
-    @apply bg-amber-400 shadow-amber-500/50;
+  /* White/Dark red button specific effects */
+  .bg-white:hover {
+    @apply bg-gray-50 shadow-white/50;
   }
 
-  .bg-amber-500:active {
-    @apply bg-amber-600;
+  .bg-white:active {
+    @apply bg-gray-100;
+  }
+
+  /* Dark red button effects for light mode */
+  .bg-\[\#130000\]:hover {
+    @apply shadow-[#130000]/50;
+  }
+
+  .bg-\[\#130000\]:active {
+    @apply opacity-90;
   }
 
   /* Outline button effects */
-  .border-amber-500:hover {
-    @apply bg-amber-500/10 border-amber-400 shadow-amber-500/30;
+  .border-white:hover {
+    @apply bg-white/10 border-gray-100 shadow-white/30;
   }
 
-  .border-amber-500:active {
-    @apply bg-amber-500/20;
+  .border-white:active {
+    @apply bg-white/20;
   }
+}
+
+/* Item cards - inverted colors */
+.item-card {
+  background-color: white !important;
+  color: #130000 !important;
+  border-color: white !important;
+}
+
+.item-card-icon {
+  background-color: rgba(19, 0, 0, 0.1) !important;
+  color: #130000 !important;
+}
+
+/* Light mode - dark red cards with white text */
+:root .item-card {
+  background-color: #130000 !important;
+  color: white !important;
+  border-color: #130000 !important;
+}
+
+:root .item-card-icon {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  color: white !important;
+}
+
+/* Dark mode - white cards with dark red text */
+.dark .item-card {
+  background-color: white !important;
+  color: #130000 !important;
+  border-color: white !important;
+}
+
+.dark .item-card-icon {
+  background-color: rgba(19, 0, 0, 0.1) !important;
+  color: #130000 !important;
 }
