@@ -250,7 +250,7 @@ export default function DashboardPage() {
                   <Button
                     onClick={handleAskAI}
                     disabled={aiLoading || !aiQuestion.trim()}
-                    className="bg-accent hover:bg-accent/90 text-accent-foreground px-6"
+                    className="item-card border-2 hover:opacity-90 px-6"
                   >
                     {aiLoading ? (
                       <span className="animate-spin">⏳</span>
@@ -378,7 +378,7 @@ export default function DashboardPage() {
                   <p className="text-sm text-muted-foreground mb-4">
                     Start your first practice test to see personalized recommendations
                   </p>
-                  <Button asChild className="bg-accent hover:bg-accent/90 text-accent-foreground">
+                  <Button asChild className="item-card border-2 hover:opacity-90">
                     <Link href="/practice/setup">Start Practice Test</Link>
                   </Button>
                 </motion.div>

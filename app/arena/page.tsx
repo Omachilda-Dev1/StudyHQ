@@ -96,25 +96,25 @@ export default function ArenaPage() {
           {/* Create or Join Challenge */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {/* Create Challenge Card */}
-            <Card className="p-6 sm:p-8 hover:shadow-lg transition-shadow">
+            <Card className="item-card p-6 sm:p-8 border-2 hover:shadow-lg transition-shadow">
               <div className="space-y-4">
-                <Zap className="w-8 h-8 text-accent" />
+                <Zap className="w-8 h-8" />
                 <h2 className="text-2xl font-bold">Create Challenge</h2>
-                <p className="text-muted-foreground">
+                <p className="opacity-80">
                   Start a new challenge and invite friends to compete
                 </p>
-                <Button asChild className="w-full">
+                <Button asChild className="w-full bg-[#130000] dark:bg-white text-white dark:text-[#130000] hover:opacity-90">
                   <Link href="/practice/setup">Create Challenge</Link>
                 </Button>
               </div>
             </Card>
 
             {/* Join Challenge Card */}
-            <Card className="p-6 sm:p-8 hover:shadow-lg transition-shadow">
+            <Card className="item-card p-6 sm:p-8 border-2 hover:shadow-lg transition-shadow">
               <div className="space-y-4">
-                <Trophy className="w-8 h-8 text-accent" />
+                <Trophy className="w-8 h-8" />
                 <h2 className="text-2xl font-bold">Join Challenge</h2>
-                <p className="text-muted-foreground">
+                <p className="opacity-80">
                   Enter a challenge code to join a friend's test
                 </p>
                 <div className="flex gap-2">
@@ -123,7 +123,7 @@ export default function ArenaPage() {
                     value={challengeCode}
                     onChange={(e) => setChallengeChallengeCode(e.target.value)}
                   />
-                  <Button disabled={!challengeCode.length}>Join</Button>
+                  <Button disabled={!challengeCode.length} className="bg-[#130000] dark:bg-white text-white dark:text-[#130000] hover:opacity-90">Join</Button>
                 </div>
               </div>
             </Card>
@@ -189,25 +189,25 @@ export default function ArenaPage() {
           </div>
 
           {/* Weekly Trends */}
-          <Card className="p-6 sm:p-8">
+          <Card className="item-card p-6 sm:p-8 border-2">
             <h2 className="text-2xl font-bold mb-6">Your Arena Stats</h2>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <div className="text-center p-4 rounded-lg bg-muted/50">
-                <div className="text-2xl font-bold text-accent">8</div>
-                <p className="text-xs text-muted-foreground mt-2">Challenges Won</p>
+              <div className="text-center p-4 rounded-lg bg-[#130000]/10 dark:bg-white/10">
+                <div className="text-2xl font-bold">8</div>
+                <p className="text-xs opacity-70 mt-2">Challenges Won</p>
               </div>
-              <div className="text-center p-4 rounded-lg bg-muted/50">
-                <div className="text-2xl font-bold text-primary">12</div>
-                <p className="text-xs text-muted-foreground mt-2">Challenges Joined</p>
+              <div className="text-center p-4 rounded-lg bg-[#130000]/10 dark:bg-white/10">
+                <div className="text-2xl font-bold">12</div>
+                <p className="text-xs opacity-70 mt-2">Challenges Joined</p>
               </div>
-              <div className="text-center p-4 rounded-lg bg-muted/50">
-                <div className="text-2xl font-bold text-green-600">67%</div>
-                <p className="text-xs text-muted-foreground mt-2">Win Rate</p>
+              <div className="text-center p-4 rounded-lg bg-[#130000]/10 dark:bg-white/10">
+                <div className="text-2xl font-bold">67%</div>
+                <p className="text-xs opacity-70 mt-2">Win Rate</p>
               </div>
-              <div className="text-center p-4 rounded-lg bg-muted/50">
-                <div className="text-2xl font-bold text-blue-600">#156</div>
-                <p className="text-xs text-muted-foreground mt-2">Global Rank</p>
+              <div className="text-center p-4 rounded-lg bg-[#130000]/10 dark:bg-white/10">
+                <div className="text-2xl font-bold">#156</div>
+                <p className="text-xs opacity-70 mt-2">Global Rank</p>
               </div>
             </div>
           </Card>

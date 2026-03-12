@@ -71,16 +71,16 @@ export default function ParentDashboardPage() {
             <h2 className="text-2xl font-bold">Your Students</h2>
 
             {students.map((student) => (
-              <Card key={student.id} className="p-6 sm:p-8 space-y-6">
+              <Card key={student.id} className="item-card p-6 sm:p-8 border-2 space-y-6">
                 {/* Student Header */}
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <h3 className="text-2xl font-bold">{student.name}</h3>
-                    <p className="text-muted-foreground">{student.grade}</p>
+                    <p className="opacity-70">{student.grade}</p>
                   </div>
                   <div className="text-right">
-                    <div className="text-3xl font-bold text-primary">{student.averageScore}%</div>
-                    <p className="text-sm text-muted-foreground">Average Score</p>
+                    <div className="text-3xl font-bold">{student.averageScore}%</div>
+                    <p className="text-sm opacity-70">Average Score</p>
                   </div>
                 </div>
 
@@ -90,14 +90,14 @@ export default function ParentDashboardPage() {
                 <div className="grid grid-cols-3 gap-4 sm:gap-6">
                   <div className="text-center">
                     <div className="text-2xl font-bold">{student.testsCompleted}</div>
-                    <p className="text-xs sm:text-sm text-muted-foreground">Tests Done</p>
+                    <p className="text-xs sm:text-sm opacity-70">Tests Done</p>
                   </div>
                   <div className="text-center">
-                    <div className="text-2xl font-bold text-accent">{student.studyStreak}</div>
-                    <p className="text-xs sm:text-sm text-muted-foreground">Day Streak</p>
+                    <div className="text-2xl font-bold">{student.studyStreak}</div>
+                    <p className="text-xs sm:text-sm opacity-70">Day Streak</p>
                   </div>
                   <div className="text-center">
-                    <div className="text-sm text-muted-foreground">Last Active</div>
+                    <div className="text-sm opacity-70">Last Active</div>
                     <p className="text-sm font-medium">{student.lastActive}</p>
                   </div>
                 </div>
@@ -174,7 +174,7 @@ export default function ParentDashboardPage() {
                   <Button variant="outline" asChild className="flex-1">
                     <Link href="#">View Detailed Report</Link>
                   </Button>
-                  <Button asChild className="flex-1">
+                  <Button asChild className="flex-1 item-card border-2 hover:opacity-90">
                     <Link href="#">Send Message</Link>
                   </Button>
                 </div>
@@ -183,25 +183,25 @@ export default function ParentDashboardPage() {
           </div>
 
           {/* Overall Family Stats */}
-          <Card className="p-6 sm:p-8 bg-gradient-to-br from-primary/10 to-accent/10">
+          <Card className="item-card p-6 sm:p-8 border-2">
             <h2 className="text-2xl font-bold mb-6">Family Overview</h2>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
               <div>
-                <div className="text-3xl font-bold text-primary">2</div>
-                <p className="text-sm text-muted-foreground mt-2">Students</p>
+                <div className="text-3xl font-bold">2</div>
+                <p className="text-sm opacity-70 mt-2">Students</p>
               </div>
               <div>
-                <div className="text-3xl font-bold text-primary">70</div>
-                <p className="text-sm text-muted-foreground mt-2">Total Tests</p>
+                <div className="text-3xl font-bold">70</div>
+                <p className="text-sm opacity-70 mt-2">Total Tests</p>
               </div>
               <div>
-                <div className="text-3xl font-bold text-accent">23</div>
-                <p className="text-sm text-muted-foreground mt-2">Combined Streak</p>
+                <div className="text-3xl font-bold">23</div>
+                <p className="text-sm opacity-70 mt-2">Combined Streak</p>
               </div>
               <div>
-                <div className="text-3xl font-bold text-green-600">83%</div>
-                <p className="text-sm text-muted-foreground mt-2">Family Average</p>
+                <div className="text-3xl font-bold">83%</div>
+                <p className="text-sm opacity-70 mt-2">Family Average</p>
               </div>
             </div>
           </Card>

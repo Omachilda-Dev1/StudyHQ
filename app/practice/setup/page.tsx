@@ -147,7 +147,7 @@ export default function PracticeSetupPage() {
                 <div
                   key={step}
                   className={`flex-1 h-2 rounded-full transition-colors ${
-                    step <= currentStep ? 'bg-accent' : 'bg-muted'
+                    step <= currentStep ? 'bg-white dark:bg-[#130000]' : 'bg-muted'
                   }`}
                 />
               ))}
@@ -171,7 +171,7 @@ export default function PracticeSetupPage() {
                       onClick={() => setFormData((prev) => ({ ...prev, level }))}
                       className={`p-4 rounded-lg border-2 transition-all text-left font-medium ${
                         formData.level === level
-                          ? 'border-accent bg-accent text-accent-foreground'
+                          ? 'item-card border-2'
                           : 'border-border hover:border-accent/50 hover:bg-accent/10'
                       }`}
                     >
@@ -197,7 +197,7 @@ export default function PracticeSetupPage() {
                       onClick={() => setFormData((prev) => ({ ...prev, examType: type }))}
                       className={`w-full p-4 rounded-lg border-2 transition-all text-left font-medium ${
                         formData.examType === type
-                          ? 'border-accent bg-accent text-accent-foreground'
+                          ? 'item-card border-2'
                           : 'border-border hover:border-accent/50 hover:bg-accent/10'
                       }`}
                     >
@@ -223,7 +223,7 @@ export default function PracticeSetupPage() {
                       onClick={() => setFormData((prev) => ({ ...prev, subject }))}
                       className={`p-4 rounded-lg border-2 transition-all text-left font-medium ${
                         formData.subject === subject
-                          ? 'border-accent bg-accent text-accent-foreground'
+                          ? 'item-card border-2'
                           : 'border-border hover:border-accent/50 hover:bg-accent/10'
                       }`}
                     >
@@ -249,7 +249,7 @@ export default function PracticeSetupPage() {
                       onClick={() => setFormData((prev) => ({ ...prev, questionCount: count }))}
                       className={`p-4 rounded-lg border-2 transition-all font-medium text-center ${
                         formData.questionCount === count
-                          ? 'border-accent bg-accent text-accent-foreground'
+                          ? 'item-card border-2'
                           : 'border-border hover:border-accent/50 hover:bg-accent/10'
                       }`}
                     >
@@ -275,7 +275,7 @@ export default function PracticeSetupPage() {
                       onClick={() => setFormData((prev) => ({ ...prev, difficulty: diff }))}
                       className={`w-full p-4 rounded-lg border-2 transition-all text-left font-medium ${
                         formData.difficulty === diff
-                          ? 'border-accent bg-accent text-accent-foreground'
+                          ? 'item-card border-2'
                           : 'border-border hover:border-accent/50 hover:bg-accent/10'
                       }`}
                     >
@@ -309,7 +309,7 @@ export default function PracticeSetupPage() {
               <Button
                 onClick={handleNext}
                 disabled={!canProceed()}
-                className="flex-1 bg-accent hover:bg-accent/90 text-accent-foreground"
+                className="flex-1 item-card border-2 hover:opacity-90"
               >
                 Next
                 <ChevronRight className="w-4 h-4 ml-2" />
@@ -318,7 +318,7 @@ export default function PracticeSetupPage() {
               <Button
                 onClick={handleStartTest}
                 disabled={!canProceed() || loading}
-                className="flex-1 bg-accent hover:bg-accent/90 text-accent-foreground"
+                className="flex-1 item-card border-2 hover:opacity-90"
               >
                 {loading ? (
                   <>

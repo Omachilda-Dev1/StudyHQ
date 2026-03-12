@@ -73,6 +73,9 @@ export default function TestPage() {
   }
 
   const handleNextQuestion = () => {
+    // Mark current question as confirmed before moving to next
+    setConfirmedAnswers(prev => ({ ...prev, [currentQuestion]: true }))
+    
     if (currentQuestion < questions.length - 1) {
       setCurrentQuestion(currentQuestion + 1)
     }
@@ -174,20 +177,22 @@ export default function TestPage() {
               const isSelected = selectedAnswers[currentQuestion] === optionLetter
               const correctAnswer = question.correctAnswer || question.correct
               const isCorrect = correctAnswer === optionLetter
-              const showFeedback = submitted || (isSelected && isCorrect)
+              // Only show feedback AFTER user clicks Next (confirmedAnswers[currentQuestion] is true)
+              const isConfirmed = confirmedAnswers[currentQuestion] || submitted
+              const showFeedback = isConfirmed && (isCorrect || isSelected)
               
               return (
                 <button
                   key={idx}
                   onClick={() => handleSelectAnswer(optionLetter)}
-                  disabled={submitted}
+                  disabled={isConfirmed}
                   className={`w-full p-4 rounded-lg border-2 transition-all text-left font-medium ${
                     showFeedback && isCorrect
                       ? 'border-green-500 bg-green-500 text-white'
                       : showFeedback && isSelected && !isCorrect
                       ? 'border-red-500 bg-red-500 text-white'
                       : isSelected
-                      ? 'border-accent bg-accent text-accent-foreground'
+                      ? 'item-card border-2'
                       : 'border-border hover:border-accent/50 hover:bg-accent/10'
                   }`}
                 >
@@ -199,7 +204,7 @@ export default function TestPage() {
                           : showFeedback && isSelected && !isCorrect
                           ? 'border-white bg-white'
                           : isSelected
-                          ? 'border-black bg-black'
+                          ? 'border-[#130000] dark:border-white bg-[#130000] dark:bg-white'
                           : 'border-muted-foreground'
                       }`}
                     >
@@ -210,7 +215,7 @@ export default function TestPage() {
                         <div className="w-2 h-2 bg-red-500 rounded-full" />
                       )}
                       {!showFeedback && isSelected && (
-                        <div className="w-2 h-2 bg-accent rounded-full" />
+                        <div className="w-2 h-2 bg-white dark:bg-[#130000] rounded-full" />
                       )}
                     </div>
                     <span>{option}</span>
@@ -237,7 +242,7 @@ export default function TestPage() {
             <Button
               onClick={handleNextQuestion}
               disabled={!isAnswered}
-              className="flex-1 sm:flex-initial sm:ml-auto bg-accent hover:bg-accent/90 text-accent-foreground"
+              className="flex-1 sm:flex-initial sm:ml-auto item-card border-2 hover:opacity-90"
             >
               Next
               <ChevronRight className="w-4 h-4 ml-2" />
@@ -246,7 +251,7 @@ export default function TestPage() {
             <Button
               onClick={handleSubmitTest}
               disabled={!isAnswered}
-              className="flex-1 sm:flex-initial sm:ml-auto bg-accent hover:bg-accent/90 text-accent-foreground"
+              className="flex-1 sm:flex-initial sm:ml-auto item-card border-2 hover:opacity-90"
             >
               Submit Test
             </Button>
@@ -260,7 +265,7 @@ export default function TestPage() {
           </p>
           <div className="h-2 bg-muted rounded-full overflow-hidden">
             <div
-              className="h-full bg-accent transition-all"
+              className="h-full bg-white dark:bg-[#130000] transition-all"
               style={{ width: `${((Object.keys(selectedAnswers).length) / questions.length) * 100}%` }}
             />
           </div>

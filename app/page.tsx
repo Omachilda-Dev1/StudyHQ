@@ -68,7 +68,7 @@ export default function HomePage() {
 
             {/* CTA Buttons */}
             <motion.div variants={itemVariants} className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
-              <Button size="lg" asChild className="bg-accent hover:bg-accent/90 text-accent-foreground px-8 h-12 text-base font-semibold">
+              <Button size="lg" asChild className="item-card border-2 hover:opacity-90 px-8 h-12 text-base font-semibold">
                 <Link href="/auth/signup" className="flex items-center gap-2">
                   Start Free Practice
                   <ArrowRight className="w-4 h-4" />
@@ -377,7 +377,7 @@ export default function HomePage() {
           </motion.div>
 
           <motion.div variants={itemVariants}>
-            <Button size="lg" asChild className="bg-accent hover:bg-accent/90 text-accent-foreground px-8 h-12 text-base font-semibold">
+            <Button size="lg" asChild className="item-card border-2 hover:opacity-90 px-8 h-12 text-base font-semibold">
               <Link href="/auth/signup" className="flex items-center gap-2">
                 Start Free Practice
                 <ArrowRight className="w-4 h-4" />

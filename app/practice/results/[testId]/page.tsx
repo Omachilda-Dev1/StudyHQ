@@ -163,7 +163,7 @@ export default function ResultsPage() {
                   </div>
                   <div className="h-3 bg-muted rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-accent transition-all"
+                      className="h-full bg-white dark:bg-[#130000] transition-all"
                       style={{ width: `${item.accuracy}%` }}
                     />
                   </div>
@@ -190,7 +190,7 @@ export default function ResultsPage() {
                     <p className="font-medium">{topic.name}</p>
                     <p className="text-xs text-muted-foreground">{topic.strength}</p>
                   </div>
-                  <Button variant="outline" size="sm" className="border-accent text-accent hover:bg-accent hover:text-accent-foreground" asChild>
+                  <Button variant="outline" size="sm" className="item-card border-2 hover:opacity-90" asChild>
                     <Link href="/practice/setup">Practice</Link>
                   </Button>
                 </div>
@@ -200,10 +200,10 @@ export default function ResultsPage() {
 
           {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row gap-3 pt-4">
-            <Button size="lg" asChild className="flex-1 bg-accent hover:bg-accent/90 text-accent-foreground">
+            <Button size="lg" asChild className="flex-1 item-card border-2 hover:opacity-90">
               <Link href="/practice/setup">Try Another Test</Link>
             </Button>
-            <Button size="lg" variant="outline" asChild className="flex-1 border-accent text-accent hover:bg-accent hover:text-accent-foreground">
+            <Button size="lg" variant="outline" asChild className="flex-1 border-accent text-accent hover:bg-accent/10">
               <Link href="/dashboard">Back to Dashboard</Link>
             </Button>
           </div>
