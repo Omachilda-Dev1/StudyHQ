@@ -87,7 +87,7 @@ export default function TestPage() {
     }
   }
 
-  const handleSubmitTest = () => {
+  const handleSubmitTest = async () => {
     setSubmitted(true)
     
     // Calculate score with correct answer format
@@ -101,7 +101,7 @@ export default function TestPage() {
 
     const score = Math.round((correct / questions.length) * 100)
     
-    // Store test results in sessionStorage for results page
+    // Prepare test results
     const testResults = {
       score,
       correct,
@@ -114,7 +114,43 @@ export default function TestPage() {
         isCorrect: (q.correctAnswer || q.correct) === selectedAnswers[idx]
       }))
     }
+    
+    // Store in sessionStorage for results page
     sessionStorage.setItem(`results_${testId}`, JSON.stringify(testResults))
+    
+    // Save to database
+    try {
+      const testConfig = JSON.parse(sessionStorage.getItem(`config_${testId}`) || '{}')
+      
+      const response = await fetch('/api/sessions/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          subject: testConfig.subject || 'General',
+          exam_type: testConfig.examType || 'Practice',
+          difficulty: testConfig.difficulty || 'medium',
+          question_count: questions.length,
+          correct_count: correct,
+          score: score,
+          time_taken: 300 - timeRemaining, // Time spent
+          answers: testResults.questions.map((q, idx) => ({
+            questionText: q.question,
+            options: questions[idx].options || [],
+            userAnswer: q.userAnswer,
+            correctAnswer: q.correctAnswer,
+            topic: q.topic,
+            difficulty: testConfig.difficulty || 'medium',
+            explanation: questions[idx].explanation || '',
+          }))
+        }),
+      })
+      
+      if (!response.ok) {
+        console.error('Failed to save test results to database')
+      }
+    } catch (error) {
+      console.error('Error saving test results:', error)
+    }
     
     router.push(`/practice/results/${testId}`)
   }

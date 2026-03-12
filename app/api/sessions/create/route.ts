@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic'
 
 /**
  * POST /api/sessions/create
- * Create a new test session
+ * Create and complete a test session with results
  */
 export async function POST(request: NextRequest) {
   try {
@@ -22,14 +22,16 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const {
       subject,
-      examBoard,
-      level,
-      questionCount,
+      exam_type,
       difficulty,
-      sessionType = 'practice',
+      question_count,
+      correct_count,
+      score,
+      time_taken,
+      answers,
     } = body
 
-    if (!subject || !examBoard || !level || !questionCount) {
+    if (!subject || !question_count || correct_count === undefined || score === undefined) {
       return NextResponse.json(
         { error: 'Missing required fields' },
         { status: 400 }
@@ -38,24 +40,47 @@ export async function POST(request: NextRequest) {
 
     const supabase = createServerSupabaseClient()
 
-    // Create test session
+    // Create completed test session
     const { data: testSession, error } = await supabase
       .from('test_sessions')
       .insert({
         user_id: session.user.id,
         subject,
-        exam_board: examBoard,
-        level,
-        question_count: questionCount,
-        correct_count: 0,
-        score_percentage: 0,
-        difficulty,
-        session_type: sessionType,
+        exam_board: exam_type || 'Practice',
+        difficulty: difficulty || 'medium',
+        question_count,
+        correct_count,
+        score_percentage: score,
+        time_taken_seconds: time_taken || 0,
+        completed_at: new Date().toISOString(),
       })
       .select()
       .single()
 
     if (error) throw error
+
+    // Insert answers if provided
+    if (answers && Array.isArray(answers) && answers.length > 0) {
+      const answerRecords = answers.map((answer: any) => ({
+        session_id: testSession.id,
+        question_text: answer.questionText,
+        options: answer.options,
+        user_answer: answer.userAnswer,
+        correct_answer: answer.correctAnswer,
+        is_correct: answer.userAnswer === answer.correctAnswer,
+        topic: answer.topic || 'General',
+        difficulty: answer.difficulty || difficulty || 'medium',
+        explanation: answer.explanation || '',
+      }))
+
+      const { error: answersError } = await supabase
+        .from('test_answers')
+        .insert(answerRecords)
+
+      if (answersError) {
+        console.error('Failed to insert answers:', answersError)
+      }
+    }
 
     return NextResponse.json({
       success: true,

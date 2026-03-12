@@ -181,7 +181,7 @@ export default function DashboardPage() {
       icon: Brain,
       title: 'Smart AI Tutor',
       description: 'Get instant explanations and guidance',
-      href: '/practice/setup',
+      href: '/tutor',
       color: 'from-purple-400 to-purple-600',
     },
     {

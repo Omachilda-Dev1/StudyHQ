@@ -105,9 +105,10 @@ export default function PracticeSetupPage() {
 
       const data = await response.json()
       
-      // Store questions in sessionStorage instead of URL
+      // Store questions and config in sessionStorage
       const testId = data.testId || Math.random().toString(36).substr(2, 9)
       sessionStorage.setItem(`test_${testId}`, JSON.stringify(data.questions))
+      sessionStorage.setItem(`config_${testId}`, JSON.stringify(formData))
       router.push(`/practice/${testId}`)
     } catch (err) {
       console.error('Error generating questions:', err)
