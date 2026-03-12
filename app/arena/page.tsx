@@ -2,14 +2,16 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { Crown, Trophy, Medal, Zap } from 'lucide-react'
+import { Crown, Trophy, Medal, Zap, ArrowLeft } from 'lucide-react'
 
 export default function ArenaPage() {
+  const router = useRouter()
   const [challengeCode, setChallengeChallengeCode] = useState('')
 
   // Mock leaderboard data
@@ -85,6 +87,16 @@ export default function ArenaPage() {
 
       <div className="flex-1 px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         <div className="max-w-4xl mx-auto space-y-8">
+          {/* Back Button */}
+          <Button
+            variant="outline"
+            onClick={() => router.push('/dashboard')}
+            className="flex items-center gap-2"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Dashboard
+          </Button>
+
           {/* Header */}
           <div className="space-y-4">
             <h1 className="text-4xl sm:text-5xl font-bold">Study Arena</h1>

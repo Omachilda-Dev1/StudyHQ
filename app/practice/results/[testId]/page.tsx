@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { CheckCircle2, TrendingUp, Target, Award } from 'lucide-react'
+import { CheckCircle2, TrendingUp, Target, Award, ArrowLeft } from 'lucide-react'
 
 export default function ResultsPage() {
   const router = useRouter()
@@ -70,6 +70,16 @@ export default function ResultsPage() {
 
       <div className="flex-1 px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         <div className="max-w-4xl mx-auto space-y-8">
+          {/* Back Button */}
+          <Button
+            variant="outline"
+            onClick={() => router.push('/dashboard')}
+            className="flex items-center gap-2"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Dashboard
+          </Button>
+
           {/* Score Summary */}
           <Card className="item-card p-8 sm:p-12 text-center border-2">
             <div className="mb-6 flex justify-center">

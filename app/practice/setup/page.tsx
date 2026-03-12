@@ -134,6 +134,16 @@ export default function PracticeSetupPage() {
 
       <div className="flex-1 px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         <div className="max-w-2xl mx-auto">
+          {/* Back Button */}
+          <Button
+            variant="outline"
+            onClick={() => router.push('/dashboard')}
+            className="flex items-center gap-2 mb-6"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            Back to Dashboard
+          </Button>
+
           {/* Progress Indicator */}
           <div className="mb-8 sm:mb-12">
             <div className="flex items-center justify-between mb-4">

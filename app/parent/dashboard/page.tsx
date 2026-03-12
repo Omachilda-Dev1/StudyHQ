@@ -1,13 +1,15 @@
 'use client'
 
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { TrendingUp, AlertCircle, CheckCircle, Calendar } from 'lucide-react'
+import { TrendingUp, AlertCircle, CheckCircle, Calendar, ArrowLeft } from 'lucide-react'
 
 export default function ParentDashboardPage() {
+  const router = useRouter()
   // Mock data for students under this parent
   const students = [
     {
@@ -55,15 +57,22 @@ export default function ParentDashboardPage() {
 
       <div className="flex-1 px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         <div className="max-w-7xl mx-auto space-y-8">
+          {/* Back Button */}
+          <Button
+            variant="outline"
+            onClick={() => router.push('/dashboard')}
+            className="flex items-center gap-2"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Dashboard
+          </Button>
+
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-3xl sm:text-4xl font-bold">Parent Dashboard</h1>
               <p className="text-muted-foreground mt-2">Monitor your children's exam preparation</p>
             </div>
-            <Button asChild>
-              <Link href="/dashboard">Back to Student</Link>
-            </Button>
           </div>
 
           {/* Students Overview */}

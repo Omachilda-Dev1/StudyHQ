@@ -1,14 +1,16 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { Brain, Send, Sparkles, BookOpen, Lightbulb, Target } from 'lucide-react'
+import { Brain, Send, Sparkles, BookOpen, Lightbulb, Target, ArrowLeft } from 'lucide-react'
 import { motion } from 'framer-motion'
 
 export default function AITutorPage() {
+  const router = useRouter()
   const [topic, setTopic] = useState('')
   const [explanation, setExplanation] = useState('')
   const [loading, setLoading] = useState(false)
@@ -57,6 +59,21 @@ export default function AITutorPage() {
 
       <div className="flex-1 px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         <div className="max-w-4xl mx-auto space-y-8">
+          {/* Back Button */}
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+          >
+            <Button
+              variant="outline"
+              onClick={() => router.push('/dashboard')}
+              className="flex items-center gap-2"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Back to Dashboard
+            </Button>
+          </motion.div>
+
           {/* Header */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -151,42 +168,44 @@ export default function AITutorPage() {
           )}
 
           {/* Features Grid */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="grid grid-cols-1 sm:grid-cols-3 gap-4"
-          >
-            <Card className="item-card p-6 border-2">
-              <div className="item-card-icon w-10 h-10 rounded-lg mb-3 flex items-center justify-center">
-                <BookOpen className="w-5 h-5" />
-              </div>
-              <h3 className="font-semibold mb-2">Detailed Explanations</h3>
-              <p className="text-sm opacity-80">
-                Get comprehensive breakdowns of any topic with clear examples
-              </p>
-            </Card>
+          {!explanation && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="grid grid-cols-1 sm:grid-cols-3 gap-4"
+            >
+              <Card className="item-card p-6 border-2">
+                <div className="item-card-icon w-10 h-10 rounded-lg mb-3 flex items-center justify-center">
+                  <BookOpen className="w-5 h-5" />
+                </div>
+                <h3 className="font-semibold mb-2">Detailed Explanations</h3>
+                <p className="text-sm opacity-80">
+                  Get comprehensive breakdowns of any topic with clear examples
+                </p>
+              </Card>
 
-            <Card className="item-card p-6 border-2">
-              <div className="item-card-icon w-10 h-10 rounded-lg mb-3 flex items-center justify-center">
-                <Target className="w-5 h-5" />
-              </div>
-              <h3 className="font-semibold mb-2">Study Tips</h3>
-              <p className="text-sm opacity-80">
-                Receive practical advice on how to master each concept
-              </p>
-            </Card>
+              <Card className="item-card p-6 border-2">
+                <div className="item-card-icon w-10 h-10 rounded-lg mb-3 flex items-center justify-center">
+                  <Target className="w-5 h-5" />
+                </div>
+                <h3 className="font-semibold mb-2">Study Tips</h3>
+                <p className="text-sm opacity-80">
+                  Receive practical advice on how to master each concept
+                </p>
+              </Card>
 
-            <Card className="item-card p-6 border-2">
-              <div className="item-card-icon w-10 h-10 rounded-lg mb-3 flex items-center justify-center">
-                <Sparkles className="w-5 h-5" />
-              </div>
-              <h3 className="font-semibold mb-2">24/7 Available</h3>
-              <p className="text-sm opacity-80">
-                Learn at your own pace, anytime you need help
-              </p>
-            </Card>
-          </motion.div>
+              <Card className="item-card p-6 border-2">
+                <div className="item-card-icon w-10 h-10 rounded-lg mb-3 flex items-center justify-center">
+                  <Sparkles className="w-5 h-5" />
+                </div>
+                <h3 className="font-semibold mb-2">24/7 Available</h3>
+                <p className="text-sm opacity-80">
+                  Learn at your own pace, anytime you need help
+                </p>
+              </Card>
+            </motion.div>
+          )}
         </div>
       </div>
 
