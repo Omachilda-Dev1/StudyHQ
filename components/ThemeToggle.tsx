@@ -1,39 +1,25 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { useTheme } from 'next-themes'
 import { Moon, Sun } from 'lucide-react'
-import { motion } from 'framer-motion'
-import { useEffect, useState } from 'react'
+import { Button } from '@/components/ui/button'
 
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme()
+  const { resolvedTheme, setTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- standard next-themes hydration guard
+  useEffect(() => setMounted(true), [])
 
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  if (!mounted) return null
-
+  const isDark = mounted && resolvedTheme === 'dark'
   return (
-    <motion.button
-      onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-      className="relative inline-flex items-center justify-center w-10 h-10 rounded-lg bg-background border border-border hover:bg-muted transition-colors duration-200"
-      whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.95 }}
-      aria-label="Toggle theme"
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
     >
-      <motion.div
-        initial={false}
-        animate={{ rotate: theme === 'dark' ? 180 : 0 }}
-        transition={{ duration: 0.3 }}
-      >
-        {theme === 'dark' ? (
-          <Moon className="w-5 h-5 text-muted-foreground" />
-        ) : (
-          <Sun className="w-5 h-5 text-muted-foreground" />
-        )}
-      </motion.div>
-    </motion.button>
+      {mounted ? isDark ? <Sun /> : <Moon /> : <span className="size-4" />}
+    </Button>
   )
 }

@@ -1,196 +1,147 @@
 /**
- * Exam boards, levels, and subjects configuration for StudyHQ
+ * Exam boards, levels and subjects. Values are stable slugs stored in the
+ * database; labels are for display only.
  */
 
 export const EXAM_BOARDS = [
   { value: 'jamb', label: 'JAMB UTME', description: 'Joint Admissions and Matriculation Board' },
-  { value: 'waec', label: 'WAEC SSCE', description: 'West African Examinations Council' },
+  { value: 'waec', label: 'WAEC SSCE', description: 'West African Senior School Certificate' },
   { value: 'neco', label: 'NECO SSCE', description: 'National Examinations Council' },
   { value: 'gce', label: 'GCE', description: 'General Certificate Examination' },
-  { value: 'bece', label: 'BECE', description: 'Basic Education Certificate Examination' },
-  { value: 'common-entrance', label: 'Common Entrance', description: 'Federal Government Colleges' },
-  { value: 'post-utme', label: 'Post-UTME', description: 'University Screening' },
-  { value: 'ielts', label: 'IELTS', description: 'International English Language Testing System' },
-  { value: 'toefl', label: 'TOEFL', description: 'Test of English as a Foreign Language' },
-  { value: 'sat', label: 'SAT', description: 'Scholastic Assessment Test' },
-  { value: 'gre', label: 'GRE', description: 'Graduate Record Examination' },
+  { value: 'post-utme', label: 'Post-UTME', description: 'University screening tests' },
+  { value: 'bece', label: 'BECE', description: 'Basic Education Certificate (JSS 3)' },
+  { value: 'common-entrance', label: 'Common Entrance', description: 'Entry into secondary school' },
 ] as const
+
+export type ExamBoard = (typeof EXAM_BOARDS)[number]['value']
 
 export const ACADEMIC_LEVELS = [
-  // Primary
-  { value: 'primary-1', label: 'Primary 1', category: 'primary' },
-  { value: 'primary-2', label: 'Primary 2', category: 'primary' },
-  { value: 'primary-3', label: 'Primary 3', category: 'primary' },
-  { value: 'primary-4', label: 'Primary 4', category: 'primary' },
-  { value: 'primary-5', label: 'Primary 5', category: 'primary' },
-  { value: 'primary-6', label: 'Primary 6', category: 'primary' },
-  
-  // Junior Secondary
-  { value: 'jss-1', label: 'JSS 1', category: 'junior-secondary' },
-  { value: 'jss-2', label: 'JSS 2', category: 'junior-secondary' },
-  { value: 'jss-3', label: 'JSS 3', category: 'junior-secondary' },
-  
-  // Senior Secondary
-  { value: 'ss-1', label: 'SS 1', category: 'senior-secondary' },
-  { value: 'ss-2', label: 'SS 2', category: 'senior-secondary' },
-  { value: 'ss-3', label: 'SS 3', category: 'senior-secondary' },
-  
-  // University
-  { value: 'university-1', label: 'University Year 1', category: 'university' },
-  { value: 'university-2', label: 'University Year 2', category: 'university' },
-  { value: 'university-3', label: 'University Year 3', category: 'university' },
-  { value: 'university-4', label: 'University Year 4', category: 'university' },
-  
-  // Postgraduate
-  { value: 'postgraduate', label: 'Postgraduate', category: 'postgraduate' },
+  { value: 'primary-6', label: 'Primary 6' },
+  { value: 'jss-1', label: 'JSS 1' },
+  { value: 'jss-2', label: 'JSS 2' },
+  { value: 'jss-3', label: 'JSS 3' },
+  { value: 'ss-1', label: 'SS 1' },
+  { value: 'ss-2', label: 'SS 2' },
+  { value: 'ss-3', label: 'SS 3' },
+  { value: 'post-secondary', label: 'Post-secondary' },
 ] as const
 
-export const SUBJECTS = {
-  // Sciences
-  sciences: [
-    { value: 'biology', label: 'Biology' },
-    { value: 'chemistry', label: 'Chemistry' },
-    { value: 'physics', label: 'Physics' },
-    { value: 'mathematics', label: 'Mathematics' },
-    { value: 'further-mathematics', label: 'Further Mathematics' },
-    { value: 'agricultural-science', label: 'Agricultural Science' },
-    { value: 'computer-science', label: 'Computer Science' },
-  ],
-  
-  // Arts & Humanities
-  arts: [
-    { value: 'english-language', label: 'English Language' },
-    { value: 'literature-in-english', label: 'Literature in English' },
-    { value: 'government', label: 'Government' },
-    { value: 'history', label: 'History' },
-    { value: 'christian-religious-studies', label: 'Christian Religious Studies' },
-    { value: 'islamic-religious-studies', label: 'Islamic Religious Studies' },
-    { value: 'civic-education', label: 'Civic Education' },
-  ],
-  
-  // Social Sciences
-  social: [
-    { value: 'economics', label: 'Economics' },
-    { value: 'geography', label: 'Geography' },
-    { value: 'commerce', label: 'Commerce' },
-    { value: 'accounting', label: 'Accounting' },
-    { value: 'business-studies', label: 'Business Studies' },
-  ],
-  
-  // Languages
-  languages: [
-    { value: 'yoruba', label: 'Yoruba' },
-    { value: 'igbo', label: 'Igbo' },
-    { value: 'hausa', label: 'Hausa' },
-    { value: 'french', label: 'French' },
-    { value: 'arabic', label: 'Arabic' },
-  ],
-  
-  // Vocational
-  vocational: [
-    { value: 'technical-drawing', label: 'Technical Drawing' },
-    { value: 'home-economics', label: 'Home Economics' },
-    { value: 'food-and-nutrition', label: 'Food and Nutrition' },
-    { value: 'visual-arts', label: 'Visual Arts' },
-    { value: 'music', label: 'Music' },
-  ],
-  
-  // Primary Subjects
-  primary: [
-    { value: 'english', label: 'English' },
-    { value: 'mathematics', label: 'Mathematics' },
-    { value: 'basic-science', label: 'Basic Science' },
-    { value: 'social-studies', label: 'Social Studies' },
-    { value: 'verbal-reasoning', label: 'Verbal Reasoning' },
-    { value: 'quantitative-reasoning', label: 'Quantitative Reasoning' },
-  ],
-} as const
+export type AcademicLevel = (typeof ACADEMIC_LEVELS)[number]['value']
 
-export const DIFFICULTY_LEVELS = [
-  { value: 'easy', label: 'Easy', description: 'Basic recall and understanding' },
-  { value: 'medium', label: 'Medium', description: 'Application and analysis' },
-  { value: 'hard', label: 'Hard', description: 'Complex problem solving' },
-  { value: 'mixed', label: 'Mixed', description: 'Balanced difficulty' },
+export const SUBJECT_GROUPS = [
+  {
+    label: 'Core',
+    subjects: [
+      { value: 'english-language', label: 'English Language' },
+      { value: 'mathematics', label: 'Mathematics' },
+      { value: 'civic-education', label: 'Civic Education' },
+    ],
+  },
+  {
+    label: 'Sciences',
+    subjects: [
+      { value: 'biology', label: 'Biology' },
+      { value: 'chemistry', label: 'Chemistry' },
+      { value: 'physics', label: 'Physics' },
+      { value: 'further-mathematics', label: 'Further Mathematics' },
+      { value: 'agricultural-science', label: 'Agricultural Science' },
+      { value: 'computer-studies', label: 'Computer Studies' },
+      { value: 'geography', label: 'Geography' },
+    ],
+  },
+  {
+    label: 'Arts & Humanities',
+    subjects: [
+      { value: 'literature-in-english', label: 'Literature in English' },
+      { value: 'government', label: 'Government' },
+      { value: 'history', label: 'History' },
+      { value: 'christian-religious-studies', label: 'Christian Religious Studies' },
+      { value: 'islamic-studies', label: 'Islamic Studies' },
+    ],
+  },
+  {
+    label: 'Commercial',
+    subjects: [
+      { value: 'economics', label: 'Economics' },
+      { value: 'commerce', label: 'Commerce' },
+      { value: 'financial-accounting', label: 'Financial Accounting' },
+    ],
+  },
+  {
+    label: 'Junior & Primary',
+    subjects: [
+      { value: 'basic-science', label: 'Basic Science' },
+      { value: 'social-studies', label: 'Social Studies' },
+      { value: 'verbal-reasoning', label: 'Verbal Reasoning' },
+      { value: 'quantitative-reasoning', label: 'Quantitative Reasoning' },
+    ],
+  },
 ] as const
 
-export const QUESTION_COUNTS = [
-  { value: 10, label: '10 Questions', duration: '10 mins' },
-  { value: 20, label: '20 Questions', duration: '20 mins' },
-  { value: 30, label: '30 Questions', duration: '30 mins' },
-  { value: 40, label: '40 Questions', duration: '40 mins' },
-  { value: 50, label: '50 Questions', duration: '50 mins' },
+type SubjectEntry = (typeof SUBJECT_GROUPS)[number]['subjects'][number]
+export const SUBJECTS: readonly SubjectEntry[] = SUBJECT_GROUPS.flatMap((g): readonly SubjectEntry[] => g.subjects)
+export type Subject = (typeof SUBJECTS)[number]['value']
+
+export const DIFFICULTIES = [
+  { value: 'easy', label: 'Easy', description: 'Recall and core definitions' },
+  { value: 'medium', label: 'Medium', description: 'Apply concepts to familiar problems' },
+  { value: 'hard', label: 'Hard', description: 'Multi-step reasoning, exam-level traps' },
+  { value: 'mixed', label: 'Mixed', description: 'A realistic exam spread' },
 ] as const
 
-/**
- * Get subjects for a specific level
- */
-export function getSubjectsForLevel(level: string): typeof SUBJECTS[keyof typeof SUBJECTS] {
-  if (level.startsWith('primary')) {
-    return SUBJECTS.primary
-  }
-  
-  // For secondary and above, return all subjects
-  return [
-    ...SUBJECTS.sciences,
-    ...SUBJECTS.arts,
-    ...SUBJECTS.social,
-    ...SUBJECTS.languages,
-    ...SUBJECTS.vocational,
-  ]
+export const QUESTION_SOURCES = [
+  {
+    value: 'past',
+    label: 'Past questions',
+    description: 'Real questions from previous papers, labelled with the exam and year.',
+  },
+  {
+    value: 'mixed',
+    label: 'Mixed',
+    description: 'Half past questions, half fresh AI-written questions.',
+  },
+  {
+    value: 'ai',
+    label: 'AI practice',
+    description: 'New syllabus-based questions, with explanations, at the difficulty you choose.',
+  },
+] as const
+
+export type QuestionSourceChoice = (typeof QUESTION_SOURCES)[number]['value']
+
+/** Exam years offered in the past-question year filter, newest first. */
+export const PAST_QUESTION_YEARS = Array.from({ length: 2026 - 1990 + 1 }, (_, i) => 2026 - i)
+
+export const QUESTION_COUNTS = [10, 20, 30, 40, 50] as const
+
+/** Seconds allowed per question in exam mode (JAMB allows ~45–60s). */
+export const SECONDS_PER_QUESTION = 60
+
+export const MODES = [
+  {
+    value: 'practice',
+    label: 'Practice',
+    description: 'See the answer and explanation after every question. No clock.',
+  },
+  {
+    value: 'exam',
+    label: 'Timed exam',
+    description: 'One minute per question, answers revealed at the end, auto-submits when time runs out.',
+  },
+] as const
+
+const subjectLabels = new Map<string, string>(SUBJECTS.map((s) => [s.value, s.label]))
+const boardLabels = new Map<string, string>(EXAM_BOARDS.map((b) => [b.value, b.label]))
+const levelLabels = new Map<string, string>(ACADEMIC_LEVELS.map((l) => [l.value, l.label]))
+
+function titleCase(slug: string) {
+  return slug.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
 }
 
-/**
- * Get exam boards for a specific level
- */
-export function getExamBoardsForLevel(level: string) {
-  if (level.startsWith('primary')) {
-    return EXAM_BOARDS.filter(board => 
-      ['common-entrance'].includes(board.value)
-    )
-  }
-  
-  if (level.startsWith('jss')) {
-    return EXAM_BOARDS.filter(board => 
-      ['bece'].includes(board.value)
-    )
-  }
-  
-  if (level.startsWith('ss')) {
-    return EXAM_BOARDS.filter(board => 
-      ['jamb', 'waec', 'neco', 'gce'].includes(board.value)
-    )
-  }
-  
-  if (level.startsWith('university')) {
-    return EXAM_BOARDS.filter(board => 
-      ['post-utme', 'ielts', 'toefl', 'gre'].includes(board.value)
-    )
-  }
-  
-  return EXAM_BOARDS
-}
+export const subjectLabel = (v: string) => subjectLabels.get(v) ?? titleCase(v)
+export const examBoardLabel = (v: string) => boardLabels.get(v) ?? v.toUpperCase()
+export const levelLabel = (v: string | null | undefined) => (v ? (levelLabels.get(v) ?? titleCase(v)) : '')
 
-/**
- * Grade calculation
- */
-export function calculateGrade(percentage: number): {
-  grade: string
-  description: string
-  color: string
-} {
-  if (percentage >= 90) {
-    return { grade: 'A+', description: 'Excellent', color: 'text-green-600' }
-  } else if (percentage >= 80) {
-    return { grade: 'A', description: 'Very Good', color: 'text-green-500' }
-  } else if (percentage >= 70) {
-    return { grade: 'B', description: 'Good', color: 'text-blue-500' }
-  } else if (percentage >= 60) {
-    return { grade: 'C', description: 'Credit', color: 'text-yellow-500' }
-  } else if (percentage >= 50) {
-    return { grade: 'D', description: 'Pass', color: 'text-orange-500' }
-  } else if (percentage >= 40) {
-    return { grade: 'E', description: 'Weak Pass', color: 'text-red-400' }
-  } else {
-    return { grade: 'F', description: 'Fail', color: 'text-red-600' }
-  }
-}
+export const isSubject = (v: string): v is Subject => subjectLabels.has(v)
+export const isExamBoard = (v: string): v is ExamBoard => boardLabels.has(v)
+export const isLevel = (v: string): v is AcademicLevel => levelLabels.has(v)

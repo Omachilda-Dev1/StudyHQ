@@ -1,0 +1,7 @@
+.next
+node_modules
+package-lock.json
+components/ui
+supabase
+.kiro
+.claude
